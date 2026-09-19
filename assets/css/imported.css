@@ -1,0 +1,38 @@
+    /* Tab styling */
+    .tab-btn {
+        background: transparent;
+        border: none;
+        color: #6B7280;
+    }
+    .tab-btn.active {
+        background: white;
+        color: #4F46E5;
+        border-bottom: 2px solid #4F46E5;
+    }
+    .tab-content {
+        display: none;
+    }
+    .tab-content.active {
+        display: block;
+    }
+    
+    /* Accordion styling */
+    .accordion-header[aria-expanded="true"] + .accordion-content {
+        display: block;
+    }
+    .accordion-header[aria-expanded="true"] .fa-chevron-down {
+        transform: rotate(180deg);
+    }
+    .accordion-content {
+        display: none;
+    }
+    
+    /* Spinner styling */
+    .spinner {
+        background: url(../images/spinner.gif) no-repeat;
+        background-size: 20px 20px;
+        display: inline-block;
+        visibility: visible;
+        float: none;
+        margin: 0 auto;
+    }

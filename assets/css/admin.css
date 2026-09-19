@@ -1,0 +1,206 @@
+/* Importify Merchant Admin Styles */
+
+.productsync-merchant-for-importify {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+.productsync-merchant-for-importify h1,
+.productsync-merchant-for-importify h2,
+.productsync-merchant-for-importify h3 {
+    margin-top: 1em;
+    margin-bottom: 0.5em;
+}
+
+.productsync-merchant-for-importify h1 {
+    border-bottom: 2px solid #0073aa;
+    padding-bottom: 0.5em;
+}
+
+.productsync-merchant-for-importify .notice {
+    margin: 20px 0;
+    padding: 12px;
+    border-left: 4px solid;
+    border-radius: 4px;
+}
+
+.productsync-merchant-for-importify .notice.notice-warning {
+    background-color: #fff8e5;
+    border-left-color: #ffb81c;
+    color: #856404;
+}
+
+.productsync-merchant-for-importify .notice.notice-success {
+    background-color: #d4edda;
+    border-left-color: #28a745;
+    color: #155724;
+}
+
+.productsync-merchant-for-importify .notice.notice-error {
+    background-color: #f8d7da;
+    border-left-color: #dc3545;
+    color: #721c24;
+}
+
+.productsync-merchant-for-importify .button {
+    background: #2271b1;
+    border-color: #1e5694;
+    color: #fff;
+    text-decoration: none;
+    padding: 5px 15px;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.productsync-merchant-for-importify .button:hover {
+    background: #1e5694;
+    border-color: #164673;
+}
+
+.productsync-merchant-for-importify .button.button-primary {
+    background: #0073aa;
+    border-color: #005a87;
+}
+
+.productsync-merchant-for-importify .button.button-primary:hover {
+    background: #005a87;
+    border-color: #004471;
+}
+
+.productsync-merchant-for-importify .button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.productsync-merchant-for-importify table.wp-list-table {
+    background: #fff;
+    border: 1px solid #ccc;
+    border-collapse: collapse;
+}
+
+.productsync-merchant-for-importify table.wp-list-table thead {
+    background: #f5f5f5;
+}
+
+.productsync-merchant-for-importify table.wp-list-table th {
+    padding: 10px;
+    text-align: left;
+    font-weight: bold;
+    border-bottom: 1px solid #ccc;
+}
+
+.productsync-merchant-for-importify table.wp-list-table td {
+    padding: 10px;
+    border-bottom: 1px solid #e5e5e5;
+}
+
+.productsync-merchant-for-importify table.wp-list-table tbody tr:hover {
+    background: #f9f9f9;
+}
+
+.productsync-merchant-for-importify table.striped tbody tr:nth-child(even) {
+    background: #f5f5f5;
+}
+
+.productsync-merchant-for-importify .form-table {
+    width: 100%;
+    margin: 10px 0;
+}
+
+.productsync-merchant-for-importify .form-table th {
+    padding: 15px;
+    text-align: left;
+    font-weight: bold;
+    width: 25%;
+}
+
+.productsync-merchant-for-importify .form-table td {
+    padding: 15px;
+}
+
+.productsync-merchant-for-importify .form-table input[type="text"],
+.productsync-merchant-for-importify .form-table input[type="password"],
+.productsync-merchant-for-importify .form-table input[type="email"],
+.productsync-merchant-for-importify .form-table input[type="url"],
+.productsync-merchant-for-importify .form-table input[type="number"],
+.productsync-merchant-for-importify .form-table select,
+.productsync-merchant-for-importify .form-table textarea {
+    padding: 8px 12px;
+    border: 1px solid #ccc;
+    border-radius: 3px;
+    box-sizing: border-box;
+}
+
+.productsync-merchant-for-importify .form-table input[type="text"]:focus,
+.productsync-merchant-for-importify .form-table input[type="password"]:focus,
+.productsync-merchant-for-importify .form-table input[type="email"]:focus,
+.productsync-merchant-for-importify .form-table input[type="url"]:focus,
+.productsync-merchant-for-importify .form-table input[type="number"]:focus,
+.productsync-merchant-for-importify .form-table select:focus,
+.productsync-merchant-for-importify .form-table textarea:focus {
+    border-color: #0073aa;
+    outline: none;
+    box-shadow: 0 0 2px rgba(0, 115, 170, 0.3);
+}
+
+.productsync-merchant-for-importify .regular-text {
+    width: 300px;
+}
+
+.productsync-merchant-for-importify .description {
+    display: block;
+    margin-top: 5px;
+    color: #666;
+    font-style: italic;
+    font-size: 0.9em;
+}
+
+.productsync-merchant-for-importify .required {
+    color: #dc3545;
+    font-weight: bold;
+}
+
+.productsync-merchant-for-importify .loading {
+    text-align: center;
+    padding: 20px;
+    color: #666;
+}
+
+.productsync-merchant-for-importify .error {
+    color: #dc3545;
+    font-weight: bold;
+}
+
+.productsync-merchant-for-importify .success {
+    color: #28a745;
+    font-weight: bold;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .productsync-merchant-for-importify .form-table th {
+        width: 100%;
+        display: block;
+        padding: 10px 15px 5px;
+    }
+    
+    .productsync-merchant-for-importify .form-table td {
+        display: block;
+        padding: 5px 15px 10px;
+    }
+    
+    .productsync-merchant-for-importify .regular-text {
+        width: 100%;
+    }
+    
+    .productsync-merchant-for-importify .dashboard-grid {
+        grid-template-columns: 1fr !important;
+    }
+}
+.productsync-merchant-for-importify img {
+    border: none !important;
+    border-color: transparent !important;
+    border-radius: 6px !important;
+    box-shadow: none !important;
+    outline: none !important;
+}

@@ -1,0 +1,23 @@
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .importify-article-card {
+            transition: all 0.25s cubic-bezier(0.2, 0, 0, 1);
+        }
+        .importify-category-btn {
+            transition: all 0.2s ease;
+        }
+        #importify-search:focus {
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+        }
+        .importify-help-container * { box-sizing: border-box; }
+        .importify-help-container { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+        .importify-category-btn.active { background-color: #2563eb !important; color: white !important; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
+        .importify-article-card { transition: all 0.2s ease; }
+        .importify-article-card:hover { transform: translateY(-4px); box-shadow: 0 20px 25px -5px rgba(0,0,0,0.05), 0 10px 10px -5px rgba(0,0,0,0.02); }
+        .importify-search-clear { cursor: pointer; transition: opacity 0.2s; }
+        .importify-feedback-btn { transition: all 0.2s; }
+        .importify-feedback-btn:hover { transform: scale(1.05); }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        .fade-in { animation: fadeIn 0.4s ease-out forwards; }

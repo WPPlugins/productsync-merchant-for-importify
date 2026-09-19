@@ -1,0 +1,22 @@
+        /* Custom overrides for WordPress admin consistency */
+        .wrap {
+            margin: 0;
+            padding: 0;
+        }
+        /* Table hover effect */
+        .hover-table-row:hover {
+            background-color: #f9fafb;
+            transition: background-color 0.2s ease;
+        }
+        /* Smooth transitions */
+        .transition-smooth {
+            transition: all 0.2s ease-in-out;
+        }
+        /* Details marker custom style */
+        summary::-webkit-details-marker {
+            color: #3b82f6;
+        }
+        summary {
+            cursor: pointer;
+        }
+        
