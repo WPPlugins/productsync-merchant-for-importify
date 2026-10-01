@@ -10,9 +10,7 @@ if (!current_user_can('manage_woocommerce')) {
     wp_die(esc_html__('You do not have sufficient permissions to access this page.', 'productsync-merchant-for-importify'));
 }
 
-$settings = Importify_Merchant_Settings::get_instance();
-$suppliers = $settings->get_suppliers();
-$selected_supplier = isset($_GET['supplier']) ? sanitize_text_field($_GET['supplier']) : '';
+$all_suppliers = Importify_Merchant_Settings::get_all_suppliers();
 
 ?>
 
@@ -30,8 +28,6 @@ $selected_supplier = isset($_GET['supplier']) ? sanitize_text_field($_GET['suppl
         <!-- Status Check - Only shown when NO suppliers configured -->
         <div class="status-check">
             <?php
-            $all_suppliers = Importify_Merchant_Settings::get_all_suppliers();
-            
             if (empty($all_suppliers)) {
                 echo '<div class="bg-blue-50 border-l-4 border-blue-500 text-blue-700 p-4 rounded-lg mb-4 shadow-sm">';
                 echo '<div class="flex items-start gap-3">';
