@@ -15,8 +15,6 @@ if (!current_user_can('manage_woocommerce')) {
     wp_die(esc_html__('You do not have sufficient permissions to access this page.', 'productsync-merchant-for-importify'));
 }
 
-
-
 // Ensure dynamic pricing tables exist
 importify_merchant_create_dynamic_pricing_tables();
 

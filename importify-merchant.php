@@ -2,7 +2,7 @@
 /**
  * Plugin Name: ProductSync Merchant for Importify
  * Description: Import unlimited products on demand from any B2B supplier or marketplace. Review supplier stock and price updates from your WooCommerce dashboard.
- * Version: 2.0.5
+ * Version: 2.0.6
  * Author: Importify
  * Author URI: https://importify.co.za
  * License: GPL v2 or later
@@ -57,6 +57,7 @@ require_once IMPORTIFY_MERCHANT_PLUGIN_DIR . 'includes/class-ajax-handlers.php';
 require_once IMPORTIFY_MERCHANT_PLUGIN_DIR . 'includes/class-wc-rest-api.php';
 require_once IMPORTIFY_MERCHANT_PLUGIN_DIR . 'includes/class-seo-manager.php';
 require_once IMPORTIFY_MERCHANT_PLUGIN_DIR . 'includes/class-s3-image-handler.php';
+require_once IMPORTIFY_MERCHANT_PLUGIN_DIR . 'admin/dynamic_helper.php';
 
 // Initialize the plugin
 class Importify_Merchant {
