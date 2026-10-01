@@ -165,7 +165,7 @@ $wc_api_settings = Importify_Merchant_Settings::get_all_wc_api();
                         <i class="fas fa-exclamation-triangle text-blue-400 mr-2 mt-0.5"></i>
                         <div>
                             <p class="text-sm font-medium text-blue-800"><?php esc_html_e('Important:', 'productsync-merchant-for-importify'); ?></p>
-                            <p class="text-sm text-blue-700"><?php esc_html_e('Ensure you generate your WooCommerce REST API keys with the correct permissions to allow product creation and management. Set <strong>Read and Write</strong> Permission', 'productsync-merchant-for-importify'); ?></p>
+                            <p class="text-sm text-blue-700"><?php esc_html_e('Ensure you generate your WooCommerce REST API keys with the correct permissions to allow product creation and management. Set Read and Write Permission', 'productsync-merchant-for-importify'); ?></p>
                         </div>
                     </div>
                 </div>
@@ -260,7 +260,13 @@ $wc_api_settings = Importify_Merchant_Settings::get_all_wc_api();
                             <i class="fas fa-envelope text-gray-400 mr-2 mt-0.5"></i>
                             <div>
                                 <strong class="text-gray-800"><?php esc_html_e('Account API Token:', 'productsync-merchant-for-importify'); ?></strong>
-                                <span class="text-gray-600"><?php esc_html_e('Sent to you by Email when you register. You can also find it your <a href="https://importify.co.za/account" target="_blank" class="text-indigo-600 hover:underline">Importify Account Dashboard</a>.', 'productsync-merchant-for-importify'); ?></span>
+                                <span class="text-gray-600">
+                                    <?php 
+                                    echo wp_kses_post(
+                                    __('Sent to you by Email when you register. You can also find it in your <a href="https://importify.co.za/account" target="_blank" class="text-indigo-600 hover:underline">Importify Account Dashboard</a>.', 'productsync-merchant-for-importify')
+                                    ); 
+                                    ?>
+                                </span>
                             </div>
                         </li>
                         <li class="flex items-start">

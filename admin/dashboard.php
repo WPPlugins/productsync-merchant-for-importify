@@ -452,106 +452,85 @@ if (!empty($account_api_token)) {
 
 <!-- CTA: Upgrade to Premium (Non-Premium Users) -->
 <?php if ($account_info && !($account_info['is_premium'] ?? false)) : ?>
-<div class="custom-bg rounded-2xl shadow-xl overflow-hidden mb-8 border border-indigo-500/20">
-    <div class="grid grid-cols-1 md:grid-cols-2">
-        
-        <!-- Left Side: Text & Features (unchanged structure) -->
-        <div class="p-8 lg:p-12">
-            <!-- Premium Feature Badge -->
-            <div class="premium-badge-block mb-6">
-                <!-- Inline Wrapper to anchor the floating price tag exactly to the badge width -->
-                <span class="premium-badge-container">
-
-                   <!-- Price Tag (Pushed up and right out of bounds using explicit pixels) -->
-                    <span class="premium-price-tag">
-                        <i class="fas fa-tag text-[9px] opacity-75"></i> $12.99 P/M
-                    </span>
-
-                    <!-- Premium Feature Badge (Zero overlap on text or border) -->
-                    <div class="inline-flex items-center gap-2 text-xs font-bold text-rose-400 uppercase tracking-wider">
-                        <i class="fas fa-crown text-rose-400"></i> <?php esc_html_e('Premium Feature', 'productsync-merchant-for-importify'); ?>
+        <div class="bg-gradient-to-br from-indigo-600 via-indigo-700 to-purple-700 rounded-2xl shadow-xl overflow-hidden mb-8">
+            <div class="flex flex-col lg:flex-row items-stretch">
+                <!-- Left side: Premium features -->
+                <div class="flex-1 p-8 lg:p-10 text-white flex flex-col justify-center">
+                    <h2 class="text-3xl lg:text-4xl font-bold mb-3 tracking-tight text-white">
+                        <?php esc_html_e('Unlock', 'importify-b2b-supplier-sync'); ?>
+                        <span class="inline-block bg-gradient-to-r from-amber-200 via-yellow-300 to-amber-400 bg-clip-text text-transparent drop-shadow-sm">
+                            <?php esc_html_e('Premium Features', 'importify-b2b-supplier-sync'); ?>
+                        </span>
+                    </h2>
+                    <p class="text-indigo-100 text-lg mb-6 max-w-lg">
+                        <?php esc_html_e('Upgrade to Importify Premium today and scale beyond limits.', 'importify-b2b-supplier-sync'); ?>
+                    </p>
+                    <!-- Feature bullet points -->
+                    <ul class="space-y-3 mb-8">
+                        <li class="flex items-start gap-3">
+                            <span class="flex-shrink-0 w-5 h-5 rounded-full bg-white/20 flex items-center justify-center mt-0.5">
+                                <i class="fas fa-check text-xs text-white"></i>
+                            </span>
+                            <span class="text-indigo-50"><?php esc_html_e('Unlimited product imports & syncing', 'importify-b2b-supplier-sync'); ?></span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <span class="flex-shrink-0 w-5 h-5 rounded-full bg-white/20 flex items-center justify-center mt-0.5">
+                                <i class="fas fa-check text-xs text-white"></i>
+                            </span>
+                            <span class="text-indigo-50"><?php esc_html_e('Bulk Editing & smart price markup rules', 'importify-b2b-supplier-sync'); ?></span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <span class="flex-shrink-0 w-5 h-5 rounded-full bg-white/20 flex items-center justify-center mt-0.5">
+                                <i class="fas fa-check text-xs text-white"></i>
+                            </span>
+                            <span class="text-indigo-50"><?php esc_html_e('Advanced SEO & automated descriptions', 'importify-b2b-supplier-sync'); ?></span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <span class="flex-shrink-0 w-5 h-5 rounded-full bg-white/20 flex items-center justify-center mt-0.5">
+                                <i class="fas fa-check text-xs text-white"></i>
+                            </span>
+                            <span class="text-indigo-50"><?php esc_html_e('Automated stock inventory & price synchronization', 'importify-b2b-supplier-sync'); ?></span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <span class="flex-shrink-0 w-5 h-5 rounded-full bg-white/20 flex items-center justify-center mt-0.5">
+                                <i class="fas fa-check text-xs text-white"></i>
+                            </span>
+                            <span class="text-indigo-50"><?php esc_html_e('Free Image CDN Hosting for your Product Images', 'importify-b2b-supplier-sync'); ?></span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <span class="flex-shrink-0 w-5 h-5 rounded-full bg-white/20 flex items-center justify-center mt-0.5">
+                                <i class="fas fa-check text-xs text-white"></i>
+                            </span>
+                            <span class="text-indigo-50"><?php esc_html_e('Flat-Rate Pricing — Scale from 100 to 1,000+ imports with zero extra fees.', 'importify-b2b-supplier-sync'); ?></span>
+                        </li>
+                    </ul>
+                    <!-- Premium Feature List ends above -->
+                    <!-- Left side bottom button -->
+                    <div>
+                        <a href="https://importify.co.za/pricing/?utm_source=wordpress_plugin_for_merchants&utm_medium=dashboard&utm_campaign=upgrade" 
+                        target="_blank" 
+                        class="inline-flex items-center gap-2 bg-white text-indigo-700 hover:bg-gray-100 font-semibold px-6 py-3 rounded-xl shadow-lg hover:shadow-xl transition-all duration-200 transform hover:-translate-y-0.5">
+                        <i class="fas fa-gem"></i> 
+                        <?php esc_html_e('Upgrade to Premium', 'importify-b2b-supplier-sync'); ?>
+                        </a>
+                        <p class="text-xs text-indigo-200 mt-3"><?php esc_html_e('No hidden fees. Cancel anytime.', 'importify-b2b-supplier-sync'); ?></p>
                     </div>
-
-                </span>
-            </div>
-            <!-- Upgrade style moved -->
-            <!-- Premium Feature Badge Ends Above. -->
-            
-            <h2 class="text-2xl lg:text-3xl font-extrabold text-white mb-3 tracking-tight">
-                <?php esc_html_e('Unlock the Full Power of Importify', 'productsync-merchant-for-importify'); ?>
-            </h2>
-            
-            <p class="text-slate-300 text-sm lg:text-base mb-6 leading-relaxed">
-                <?php esc_html_e('Upgrade today and scale your business with no limits with exclusive enterprise-grade automation tools designed for your business needs.', 'productsync-merchant-for-importify'); ?>
-            </p>
-            
-            <!-- Features List -->
-            <ul class="space-y-3 mb-8 text-sm lg:text-base text-slate-200">
-                <li class="flex items-center gap-3">
-                    <span class="flex-shrink-0 w-5 h-5 bg-emerald-500/20 rounded-full flex items-center justify-center text-emerald-400 text-xs">
-                        <i class="fas fa-check"></i>
-                    </span>
-                    <span><strong><?php esc_html_e('Unlimited', 'productsync-merchant-for-importify'); ?></strong> <?php esc_html_e('product imports & syncing', 'productsync-merchant-for-importify'); ?></span>
-                </li>
-                <li class="flex items-center gap-3">
-                    <span class="flex-shrink-0 w-5 h-5 bg-emerald-500/20 rounded-full flex items-center justify-center text-emerald-400 text-xs">
-                        <i class="fas fa-check"></i>
-                    </span>
-                    <span><strong><?php esc_html_e('Bulk Editing', 'productsync-merchant-for-importify'); ?></strong> <?php esc_html_e('& smart price markup rules', 'productsync-merchant-for-importify'); ?></span>
-                </li>
-                <li class="flex items-center gap-3">
-                    <span class="flex-shrink-0 w-5 h-5 bg-emerald-500/20 rounded-full flex items-center justify-center text-emerald-400 text-xs">
-                        <i class="fas fa-check"></i>
-                    </span>
-                    <span><strong><?php esc_html_e('Advanced SEO', 'productsync-merchant-for-importify'); ?></strong> <?php esc_html_e('& automated descriptions', 'productsync-merchant-for-importify'); ?></span>
-                </li>
-                <li class="flex items-center gap-3">
-                    <span class="flex-shrink-0 w-5 h-5 bg-emerald-500/20 rounded-full flex items-center justify-center text-emerald-400 text-xs">
-                        <i class="fas fa-check"></i>
-                    </span>
-                    <span><strong><?php esc_html_e('Image CDN Hosting', 'productsync-merchant-for-importify'); ?></strong> — <?php esc_html_e('Offload product images to our global CDN to slash server load and boost page speeds.', 'productsync-merchant-for-importify'); ?></span>
-                </li>
-                <li class="flex items-center gap-3">
-                    <span class="flex-shrink-0 w-5 h-5 bg-emerald-500/20 rounded-full flex items-center justify-center text-emerald-400 text-xs">
-                        <i class="fas fa-check"></i>
-                    </span>
-                    <span><strong><?php esc_html_e('Flat-Rate Pricing', 'productsync-merchant-for-importify'); ?></strong> — <?php esc_html_e('Scale from 100 to 1,000+ imports with zero extra fees.', 'productsync-merchant-for-importify'); ?></span>
-                </li>
-            </ul>
-            
-            <!-- Action Button -->
-            <a target="_blank" href="https://importify.co.za/pricing/?utm_source=WordPress+Plugin+For+Merchants&utm_medium=dashboard" class="inline-flex items-center gap-2 bg-white text-indigo-950 px-6 py-3 rounded-xl font-bold hover:bg-amber-50 transition-all shadow-lg shadow-black/20 hover:shadow-black/30 transform hover:-translate-y-0.5">
-                <i class="fas fa-gem text-amber-500"></i> <?php esc_html_e('Upgrade to Premium Now', 'productsync-merchant-for-importify'); ?> <i class="fas fa-arrow-right text-xs opacity-80"></i>
-            </a>
-        </div>
-        
-        <!-- Right Side: Graphic/Image - MODIFIED TO BE FULL WIDTH -->
-        <div class="relative flex md:h-full min-h-[320px] overflow-hidden">
-            <!-- Background Glow Effects (preserved, but they stay behind the image) -->
-            <div class="absolute w-72 h-72 bg-indigo-500/10 rounded-full blur-3xl -top-12 -right-12 z-0"></div>
-            <div class="absolute w-48 h-48 bg-amber-500/5 rounded-full blur-2xl -bottom-12 -left-12 z-0"></div> 
-            
-            <!-- Image Container - FULL WIDTH, NO PADDING, NO MARGIN, FILLS ENTIRE COLUMN -->
-            <div class="relative w-full h-full flex items-stretch z-10">
-                <!-- Main Image: spans entire width and height of the right column -->
-                <img src="https://content.importify.co.za/importifycustomfiles/images/1c3a3946a8554ba58418b3afb3/20260523_075025_premium-cta-workplace.jpg" 
-                     alt="Premium Dashboard Preview" 
-                     class="w-full h-full object-cover object-center block"
-                     onerror="this.style.display='none'; document.getElementById('icon-fallback-right').style.display='flex';" />
-                
-                <!-- Fallback elegant icon layout if the image doesn't load/exist yet -->
-                <div id="icon-fallback-right" class="hidden w-full h-full flex-col items-center justify-center bg-slate-900/90 border-0 text-center backdrop-blur-sm">
-                    <div class="w-20 h-20 bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 rounded-2xl flex items-center justify-center text-4xl mb-4 shadow-inner">
-                        <i class="fas fa-chart-network"></i>
-                    </div>
-                    <span class="text-sm font-medium text-slate-300 tracking-wider uppercase"><?php esc_html_e('Analytics & Automation Hub', 'productsync-merchant-for-importify'); ?></span>
-                    <span class="text-xs text-slate-400 mt-2">Premium Dashboard Preview</span>
+                    <!-- Left side bottom button ends above -->
                 </div>
+                <!-- Premium Features Left Side ends above -->
+
+                <!-- Right side: Full-width image -->
+                <div class="w-full lg:w-1/2 relative min-h-[300px]">
+                    <img src="https://content.importify.co.za/importifycustomfiles/images/1c3a3946a8554ba58418b3afb3/20260523_075025_premium-cta-workplace.jpg"
+                    alt="<?php esc_attr_e('Upgrade to Premium', 'importify-b2b-supplier-sync'); ?>" 
+                    class="w-full h-full object-cover rounded-b-2xl lg:rounded-b-none lg:rounded-r-2xl"
+                    >
+                    <!-- Subtle overlay for better text readability if image has light areas -->
+                    <div class="absolute inset-0 bg-gradient-to-r from-indigo-950/40 via-transparent to-transparent pointer-events-none"></div>
+                </div>
+                <!-- Right side: Full-width image ends above -->
             </div>
         </div>
-
-    </div>
-</div>
 <?php endif; ?>
 <!-- Premium CTA ends above -->
 
@@ -562,7 +541,7 @@ if (!empty($account_api_token)) {
             <i class="fas fa-exclamation-triangle text-yellow-600 text-xl"></i>
             <div class="flex-1">
                 <h3 class="font-semibold text-yellow-800 mb-1"><?php esc_html_e('Important Notice', 'productsync-merchant-for-importify'); ?></h3>
-                <p class="text-yellow-700 text-sm"><?php esc_html_e('Importify requires the <strong>WooCommerce Legacy REST API</strong> plugin to be installed and activated for product import. Please ensure you have it set up to use all features of Importify.', 'productsync-merchant-for-importify'); ?></p>
+                <p class="text-yellow-700 text-sm"><?php esc_html_e('Importify requires the WooCommerce Legacy REST API plugin to be installed and activated for product import. Please ensure you have it set up to use all features of Importify.', 'productsync-merchant-for-importify'); ?></p>
                 <div class="flex gap-3 mt-4">
                     <a href="<?php echo esc_url(admin_url('admin.php?page=productsync-merchant-for-importify-settings')); ?>" class="inline-flex items-center gap-2 text-sm font-medium text-yellow-800 bg-yellow-100 px-3 py-1.5 rounded-lg hover:bg-yellow-200 transition-colors">
                         <i class="fas fa-cog"></i> <?php esc_html_e('Check Settings', 'productsync-merchant-for-importify'); ?>

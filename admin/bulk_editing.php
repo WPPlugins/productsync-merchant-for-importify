@@ -370,7 +370,7 @@ $total_pages = ceil($total_products / $per_page);
         <div class="bg-amber-50 rounded-xl border border-amber-200 p-4 mb-6 flex items-start gap-3">
             <i class="fas fa-exclamation-circle text-amber-600 text-xl mt-0.5"></i>
             <div class="text-sm text-amber-800">
-                <?php esc_html_e('<strong>Note:</strong> For variable products, updating price/stock applies to ALL variations. Changes will override any dynamic pricing rules.', 'productsync-merchant-for-importify'); ?>
+                <?php esc_html_e('Please Note: For variable products, updating price/stock applies to ALL variations. Changes will override any dynamic pricing rules.', 'productsync-merchant-for-importify'); ?>
             </div>
         </div>
 
