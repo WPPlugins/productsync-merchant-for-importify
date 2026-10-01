@@ -4,8 +4,8 @@ jQuery(document).ready(function($) {
     let totalPages = 1;
     let selectedProductId = null;
     let products = [];
-    const siteUrl = '<?php echo esc_js($site_url); ?>';
-    const siteName = '<?php echo esc_js($site_name); ?>';
+    const siteUrl = importifySeo.siteUrl;
+    const siteName = importifySeo.siteName;
     
     // Load products on page load
     loadProducts();
@@ -74,7 +74,7 @@ jQuery(document).ready(function($) {
     
     // Bulk edit toggle (placeholder for future enhancement)
     $('#bulk-seo-toggle').on('click', function() {
-        alert('<?php _e('Bulk SEO editing feature coming soon!', 'productsync-merchant-for-importify'); ?>');
+        alert('Bulk SEO editing feature coming soon!');
     });
     
     // Load products from API
@@ -82,7 +82,7 @@ jQuery(document).ready(function($) {
         const search = $('#seo-search').val();
         const filter = $('#seo-filter-status').val();
         
-        $('#seo-products-list').html('<div class="p-12 text-center"><i class="fas fa-spinner fa-pulse text-3xl text-indigo-400 mb-3"></i><p class="text-gray-500"><?php _e('Loading products...', 'productsync-merchant-for-importify'); ?></p></div>');
+        $('#seo-products-list').html('<div class="p-12 text-center"><i class="fas fa-spinner fa-pulse text-3xl text-indigo-400 mb-3"></i><p class="text-gray-500">Loading products...</p></div>');
         
         $.ajax({
             url: importifyMerchant.ajaxUrl,
@@ -104,11 +104,11 @@ jQuery(document).ready(function($) {
                     updatePagination();
                     $('#product-count-badge').text(products.length);
                 } else {
-                    $('#seo-products-list').html('<div class="p-12 text-center"><i class="fas fa-exclamation-triangle text-3xl text-amber-400 mb-3"></i><p class="text-gray-500">' + (response.data || '<?php _e('Error loading products', 'productsync-merchant-for-importify'); ?>') + '</p></div>');
+                    $('#seo-products-list').html('<div class="p-12 text-center"><i class="fas fa-exclamation-triangle text-3xl text-amber-400 mb-3"></i><p class="text-gray-500">' + (response.data || 'Error loading products') + '</p></div>');
                 }
             },
             error: function() {
-                $('#seo-products-list').html('<div class="p-12 text-center"><i class="fas fa-plug text-3xl text-red-400 mb-3"></i><p class="text-gray-500"><?php _e('Error loading products. Please try again.', 'productsync-merchant-for-importify'); ?></p></div>');
+                $('#seo-products-list').html('<div class="p-12 text-center"><i class="fas fa-plug text-3xl text-red-400 mb-3"></i><p class="text-gray-500">Error loading products. Please try again.</p></div>');
             }
         });
     }
@@ -116,7 +116,7 @@ jQuery(document).ready(function($) {
     // Render products list with modern card design
     function renderProductsList(products) {
         if (products.length === 0) {
-            $('#seo-products-list').html('<div class="p-12 text-center"><i class="fas fa-inbox text-4xl text-gray-300 mb-3"></i><p class="text-gray-500"><?php _e('No imported products found.', 'productsync-merchant-for-importify'); ?></p></div>');
+            $('#seo-products-list').html('<div class="p-12 text-center"><i class="fas fa-inbox text-4xl text-gray-300 mb-3"></i><p class="text-gray-500">No imported products found.</p></div>');
             return;
         }
         
@@ -135,13 +135,13 @@ jQuery(document).ready(function($) {
             html += '</div>';
             html += '<div class="flex-1 min-w-0">';
             html += '<p class="font-medium text-gray-800 truncate">' + escapeHtml(product.name) + '</p>';
-            html += '<p class="text-xs text-gray-400 mt-0.5"><i class="far fa-hashtag text-xs mr-1"></i>' + (product.sku || '<?php _e('No SKU', 'productsync-merchant-for-importify'); ?>') + '</p>';
+            html += '<p class="text-xs text-gray-400 mt-0.5"><i class="far fa-hashtag text-xs mr-1"></i>' + (product.sku || 'No SKU') + '</p>';
             html += '</div>';
             html += '<div class="flex-shrink-0">';
             if (seoEnabled) {
-                html += '<span class="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-700"><i class="fas fa-check-circle text-xs"></i> <?php _e('SEO On', 'productsync-merchant-for-importify'); ?></span>';
+                html += '<span class="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-700"><i class="fas fa-check-circle text-xs"></i> SEO On</span>';
             } else {
-                html += '<span class="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-500"><i class="fas fa-circle text-xs"></i> <?php _e('SEO Off', 'productsync-merchant-for-importify'); ?></span>';
+                html += '<span class="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-500"><i class="fas fa-circle text-xs"></i> SEO Off</span>';
             }
             html += '</div>';
             html += '</div>';
@@ -229,14 +229,14 @@ jQuery(document).ready(function($) {
         } else {
             $('#preview-title').text(siteName);
         }
-        $('#preview-description').text(description || '<?php _e('No description set. Add a meta description to improve your search ranking.', 'productsync-merchant-for-importify'); ?>');
+        $('#preview-description').text(description || 'No description set. Add a meta description to improve your search ranking.');
         
         // Social preview
         $('#preview-social-title').text(displayTitle || product.name);
-        $('#preview-social-description').text(description || '<?php _e('No description set.', 'productsync-merchant-for-importify'); ?>');
+        $('#preview-social-description').text(description || 'No description set.');
         
         // Breadcrumb
-        $('#preview-breadcrumb').text(displayTitle ? '<?php _e('Products', 'productsync-merchant-for-importify'); ?> › ' + displayTitle.substring(0, 30) : '<?php _e('Products', 'productsync-merchant-for-importify'); ?>');
+        $('#preview-breadcrumb').text(displayTitle ? 'Products › ' + displayTitle.substring(0, 30) : 'Products');
         
         // Image preview
         if (image && image.trim() !== '') {
@@ -266,7 +266,7 @@ jQuery(document).ready(function($) {
         const $btn = $('#seo-save-btn');
         const $status = $('#seo-save-status');
         
-        $btn.prop('disabled', true).html('<i class="fas fa-spinner fa-pulse"></i> <?php _e('Saving...', 'productsync-merchant-for-importify'); ?>');
+        $btn.prop('disabled', true).html('<i class="fas fa-spinner fa-pulse"></i> Saving...');
         $status.text('').removeClass('text-green-600 text-red-600');
         
         $.ajax({
@@ -283,10 +283,10 @@ jQuery(document).ready(function($) {
                 seo_keywords: $('#seo-keywords').val()
             },
             success: function(response) {
-                $btn.prop('disabled', false).html('<i class="fas fa-save"></i> <?php _e('Save SEO Settings', 'productsync-merchant-for-importify'); ?>');
+                $btn.prop('disabled', false).html('<i class="fas fa-save"></i> Save SEO Settings');
                 
                 if (response.success) {
-                    $status.text('✓ <?php _e('Saved successfully', 'productsync-merchant-for-importify'); ?>').addClass('text-green-600');
+                    $status.text('✓ Saved successfully').addClass('text-green-600');
                     
                     // Update local data
                     const product = products.find(p => p.id === parseInt(productId));
@@ -308,12 +308,12 @@ jQuery(document).ready(function($) {
                         });
                     }, 3000);
                 } else {
-                    $status.text('✗ ' + (response.data || '<?php _e('Error saving', 'productsync-merchant-for-importify'); ?>')).addClass('text-red-600');
+                    $status.text('✗ ' + (response.data || 'Error saving')).addClass('text-red-600');
                 }
             },
             error: function() {
-                $btn.prop('disabled', false).html('<i class="fas fa-save"></i> <?php _e('Save SEO Settings', 'productsync-merchant-for-importify'); ?>');
-                $status.text('✗ <?php _e('Network error. Please try again.', 'productsync-merchant-for-importify'); ?>').addClass('text-red-600');
+                $btn.prop('disabled', false).html('<i class="fas fa-save"></i> Save SEO Settings');
+                $status.text('✗ Network error. Please try again.').addClass('text-red-600');
             }
         });
     }
