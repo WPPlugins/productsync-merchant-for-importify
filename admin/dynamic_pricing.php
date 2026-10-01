@@ -15,9 +15,6 @@ if (!current_user_can('manage_woocommerce')) {
     wp_die(esc_html__('You do not have sufficient permissions to access this page.', 'productsync-merchant-for-importify'));
 }
 
-// Ensure dynamic pricing tables exist
-importify_merchant_create_dynamic_pricing_tables();
-
 global $wpdb;
 
 // Database table names
@@ -43,14 +40,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-// Automatically check and restore any expired rules on page load
-$auto_restore_result = check_and_restore_expired_rules();
-if ($auto_restore_result['expired_rules_count'] > 0) {
-    add_settings_error('dynamic_pricing', 'auto_restored', 
-        'Auto-restored ' . $auto_restore_result['restored_products_count'] . ' product price(s) from ' . 
-        $auto_restore_result['expired_rules_count'] . ' expired rule(s).', 'info');
-}
-
 // Get all active rules
 $rules = $wpdb->get_results("SELECT * FROM {$table_rules} ORDER BY created_at DESC");
 
@@ -66,6 +55,7 @@ $expired_rules = $wpdb->get_var($wpdb->prepare(
 <!-- Tailwind CSS & Font Awesome CDN -->
 
 <div class="wrap font-sans antialiased bg-gray-50 min-h-screen p-6 -mx-6">
+    <?php settings_errors('dynamic_pricing'); ?>
     
     <!-- Header Section -->
     <div class="flex flex-col md:flex-row md:items-center md:justify-between mb-8">

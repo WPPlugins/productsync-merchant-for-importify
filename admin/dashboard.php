@@ -554,4 +554,15 @@ if (!empty($account_api_token)) {
         </div>
     </div>
     <?php endif; ?>
+
+    <!-- Full Width Image -->
+    <div class="mt-8">
+        <a href="https://importify.co.za/helpcenter" target="_blank" rel="noopener noreferrer" class="block">
+        <img src="https://content.importify.co.za/importifycustomfiles/images/227e54cb0134c6ead70a0997fd/20261001_152323_Contact_Importify-100kb.jpeg" 
+        alt="<?php esc_attr_e('Importify Help Center', 'importify-b2b-supplier-sync'); ?>" 
+        class="w-full h-auto rounded-xl shadow-md hover:opacity-95 transition-opacity"
+        >
+        </a>
+    </div>
+    <!-- Full Width Image -->
 </div>

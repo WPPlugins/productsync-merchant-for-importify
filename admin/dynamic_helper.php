@@ -36,6 +36,7 @@ function importify_merchant_create_dynamic_pricing_tables() {
         INDEX idx_category_id (category_id),
         INDEX idx_product_id (product_id),
         INDEX idx_active (active),
+        INDEX idx_end_datetime (end_datetime),
         INDEX idx_created_at (created_at),
         INDEX idx_product_type (product_type)
     ) $charset_collate;";
@@ -91,6 +92,7 @@ function importify_merchant_create_dynamic_pricing_tables() {
         sku VARCHAR(255),
         applied_price DECIMAL(10, 2),
         original_price DECIMAL(10, 2),
+        original_sale_price LONGTEXT NULL,
         applied_at DATETIME NOT NULL,
         restored_at DATETIME,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -98,6 +100,7 @@ function importify_merchant_create_dynamic_pricing_tables() {
         INDEX idx_product_id (product_id),
         INDEX idx_variation_id (variation_id),
         INDEX idx_sku (sku),
+        INDEX idx_rule_restoration (rule_id, restored_at),
         INDEX idx_applied_at (applied_at)
     ) $charset_collate;";
     
@@ -284,6 +287,7 @@ function importify_merchant_handle_add_rule($wpdb, $table_rules) {
     
     // Apply the rule immediately
     apply_dynamic_price_rule_with_variations($rule_id);
+    schedule_dynamic_pricing_rule_restore($rule_id, $end_datetime);
     
     add_settings_error('dynamic_pricing', 'rule_added', 'Rule added successfully!', 'success');
 }
@@ -310,52 +314,40 @@ function importify_merchant_handle_toggle_rule($wpdb, $table_rules) {
  */
 function handle_restore_prices($wpdb, $table_rules, $table_history) {
     check_admin_referer('dynamic_pricing_action', 'dp_nonce');
-    
-    // Find all expired rules and restore their prices
-    $expired_rules = $wpdb->get_results($wpdb->prepare(
-        "SELECT id FROM {$table_rules} WHERE active = 1 AND end_datetime < %s",
-        current_time('mysql')
-    ));
-    
-    $restored_count = 0;
-    
-    foreach ($expired_rules as $rule_row) {
-        // Get all unrestored price changes for this rule
-        $unrestored = $wpdb->get_results($wpdb->prepare(
-            "SELECT * FROM {$table_history} WHERE rule_id = %d AND restored_at IS NULL",
-            $rule_row->id
-        ));
-        
-        foreach ($unrestored as $change) {
-            // Restore product/variation to original price
-            if ($change->variation_id) {
-                $variation = wc_get_product($change->variation_id);
-                if ($variation) {
-                    $variation->set_regular_price($change->original_price);
-                    $variation->save();
-                }
-            } else {
-                $product = wc_get_product($change->product_id);
-                if ($product) {
-                    $product->set_regular_price($change->original_price);
-                    $product->save();
-                }
-            }
-            
-            // Mark as restored in history
-            $wpdb->update($table_history, 
-                ['restored_at' => current_time('mysql')],
-                ['id' => $change->id]
-            );
-            
-            $restored_count++;
-        }
-        
-        // Deactivate the rule
-        $wpdb->update($table_rules, ['active' => 0], ['id' => $rule_row->id]);
+
+    $queued_rules = check_and_restore_expired_rules();
+    add_settings_error(
+        'dynamic_pricing',
+        'prices_restore_queued',
+        'Queued background price restoration for ' . $queued_rules['expired_rules_count'] . ' expired rule(s).',
+        'success'
+    );
+}
+
+function restore_dynamic_price_history_entry($change) {
+    global $wpdb;
+
+    $table_history = $wpdb->prefix . 'dynamic_price_history';
+    $product_id = !empty($change->variation_id) ? $change->variation_id : $change->product_id;
+    $product = $product_id ? wc_get_product($product_id) : false;
+
+    if (!$product) {
+        $wpdb->update($table_history, array('restored_at' => current_time('mysql')), array('id' => $change->id));
+        return true;
     }
-    
-    add_settings_error('dynamic_pricing', 'prices_restored', 'Restored prices for ' . $restored_count . ' product(s)!', 'success');
+
+    try {
+        $product->set_regular_price($change->original_price);
+        if (property_exists($change, 'original_sale_price') && $change->original_sale_price !== null) {
+            $product->set_sale_price($change->original_sale_price);
+        }
+        $product->save();
+        $wpdb->update($table_history, array('restored_at' => current_time('mysql')), array('id' => $change->id));
+        return true;
+    } catch (Throwable $error) {
+        error_log('Importify dynamic pricing restore failed for history row ' . $change->id . ': ' . $error->getMessage());
+        return false;
+    }
 }
 
 /**
@@ -373,27 +365,12 @@ function restore_products_for_rule($rule) {
     ));
     
     foreach ($unrestored as $change) {
-        // Restore product/variation to original price
-        if ($change->variation_id) {
-            $variation = wc_get_product($change->variation_id);
-            if ($variation) {
-                $variation->set_regular_price($change->original_price);
-                $variation->save();
-            }
-        } else {
-            $product = wc_get_product($change->product_id);
-            if ($product) {
-                $product->set_regular_price($change->original_price);
-                $product->save();
-            }
+        if (!restore_dynamic_price_history_entry($change)) {
+            return false;
         }
-        
-        // Mark as restored in history
-        $wpdb->update($table_history, 
-            ['restored_at' => current_time('mysql')],
-            ['id' => $change->id]
-        );
     }
+
+    return true;
 }
 
 /**
@@ -421,23 +398,7 @@ function apply_dynamic_price_rule_with_variations($rule_id) {
         foreach ($variations as $var_row) {
             $variation = wc_get_product($var_row->variation_id);
             if ($variation) {
-                $base_price = $variation->get_regular_price();
-                $calculated_price = calculate_product_price($rule, $base_price);
-                
-                // Update variation price
-                $variation->set_regular_price($calculated_price);
-                $variation->save();
-                
-                // Log this change
-                $wpdb->insert($table_history, [
-                    'rule_id' => $rule_id,
-                    'product_id' => $rule->product_id,
-                    'variation_id' => $var_row->variation_id,
-                    'sku' => $var_row->variation_sku,
-                    'applied_price' => $calculated_price,
-                    'original_price' => $base_price,
-                    'applied_at' => current_time('mysql'),
-                ]);
+                apply_dynamic_price_to_item($rule, $variation, $rule->product_id, $var_row->variation_id, $var_row->variation_sku);
             }
         }
     } elseif ($rule->sku) {
@@ -445,22 +406,9 @@ function apply_dynamic_price_rule_with_variations($rule_id) {
         $product_id = wc_get_product_id_by_sku($rule->sku);
         if ($product_id) {
             $product = wc_get_product($product_id);
-            $base_price = $product->get_regular_price();
-            $calculated_price = calculate_product_price($rule, $base_price);
-            
-            // Update product price
-            $product->set_regular_price($calculated_price);
-            $product->save();
-            
-            // Log this change
-            $wpdb->insert($table_history, [
-                'rule_id' => $rule_id,
-                'product_id' => $product_id,
-                'sku' => $rule->sku,
-                'applied_price' => $calculated_price,
-                'original_price' => $base_price,
-                'applied_at' => current_time('mysql'),
-            ]);
+            if ($product) {
+                apply_dynamic_price_to_item($rule, $product, $product_id, 0, $rule->sku);
+            }
         }
     } elseif ($rule->category_id) {
         // Handle category-based rules
@@ -494,38 +442,13 @@ function apply_dynamic_price_rule_with_variations($rule_id) {
                 // Apply to all variations
                 foreach ($product->get_children() as $variation_id) {
                     $variation = wc_get_product($variation_id);
-                    $base_price = $variation->get_regular_price();
-                    $calculated_price = calculate_product_price($rule, $base_price);
-                    
-                    $variation->set_regular_price($calculated_price);
-                    $variation->save();
-                    
-                    $wpdb->insert($table_history, [
-                        'rule_id' => $rule_id,
-                        'product_id' => $post->ID,
-                        'variation_id' => $variation_id,
-                        'sku' => $variation->get_sku(),
-                        'applied_price' => $calculated_price,
-                        'original_price' => $base_price,
-                        'applied_at' => current_time('mysql'),
-                    ]);
+                    if ($variation) {
+                        apply_dynamic_price_to_item($rule, $variation, $post->ID, $variation_id, $variation->get_sku());
+                    }
                 }
             } else {
                 // Apply to simple product
-                $base_price = $product->get_regular_price();
-                $calculated_price = calculate_product_price($rule, $base_price);
-                
-                $product->set_regular_price($calculated_price);
-                $product->save();
-                
-                $wpdb->insert($table_history, [
-                    'rule_id' => $rule_id,
-                    'product_id' => $post->ID,
-                    'sku' => $product->get_sku(),
-                    'applied_price' => $calculated_price,
-                    'original_price' => $base_price,
-                    'applied_at' => current_time('mysql'),
-                ]);
+                apply_dynamic_price_to_item($rule, $product, $post->ID, 0, $product->get_sku());
             }
             }
             
@@ -558,38 +481,11 @@ function apply_dynamic_price_rule_with_variations($rule_id) {
                     if (!$variation) {
                         continue;
                     }
-                    
-                    $base_price = $variation->get_regular_price();
-                    $calculated_price = calculate_product_price($rule, $base_price);
-                    
-                    $variation->set_regular_price($calculated_price);
-                    $variation->save();
-                    
-                    $wpdb->insert($table_history, [
-                        'rule_id' => $rule_id,
-                        'product_id' => $post->ID,
-                        'variation_id' => $variation_id,
-                        'sku' => $variation->get_sku(),
-                        'applied_price' => $calculated_price,
-                        'original_price' => $base_price,
-                        'applied_at' => current_time('mysql'),
-                    ]);
+
+                    apply_dynamic_price_to_item($rule, $variation, $post->ID, $variation_id, $variation->get_sku());
                 }
             } elseif ($product) {
-                $base_price = $product->get_regular_price();
-                $calculated_price = calculate_product_price($rule, $base_price);
-                
-                $product->set_regular_price($calculated_price);
-                $product->save();
-                
-                $wpdb->insert($table_history, [
-                    'rule_id' => $rule_id,
-                    'product_id' => $post->ID,
-                    'sku' => $product->get_sku(),
-                    'applied_price' => $calculated_price,
-                    'original_price' => $base_price,
-                    'applied_at' => current_time('mysql'),
-                ]);
+                apply_dynamic_price_to_item($rule, $product, $post->ID, 0, $product->get_sku());
             }
             }
             
@@ -613,6 +509,65 @@ function calculate_product_price($rule, $base_price) {
     return $base_price;
 }
 
+function get_unrestored_dynamic_price_history($rule_id, $product_id, $variation_id) {
+    global $wpdb;
+
+    $table_history = $wpdb->prefix . 'dynamic_price_history';
+    if ($variation_id) {
+        return $wpdb->get_row($wpdb->prepare(
+            "SELECT * FROM {$table_history} WHERE rule_id = %d AND product_id = %d AND variation_id = %d AND restored_at IS NULL ORDER BY id DESC LIMIT 1",
+            $rule_id,
+            $product_id,
+            $variation_id
+        ));
+    }
+
+    return $wpdb->get_row($wpdb->prepare(
+        "SELECT * FROM {$table_history} WHERE rule_id = %d AND product_id = %d AND variation_id IS NULL AND restored_at IS NULL ORDER BY id DESC LIMIT 1",
+        $rule_id,
+        $product_id
+    ));
+}
+
+function apply_dynamic_price_to_item($rule, $product, $product_id, $variation_id, $sku) {
+    global $wpdb;
+
+    $table_history = $wpdb->prefix . 'dynamic_price_history';
+    $existing_history = get_unrestored_dynamic_price_history($rule->id, $product_id, $variation_id);
+    $original_price = $existing_history ? $existing_history->original_price : $product->get_regular_price();
+    if ($existing_history) {
+        $original_sale_price = property_exists($existing_history, 'original_sale_price')
+            ? $existing_history->original_sale_price
+            : null;
+    } else {
+        $original_sale_price = $product->get_sale_price();
+    }
+    $applied_price = calculate_product_price($rule, $original_price);
+
+    $product->set_regular_price($applied_price);
+    $product->save();
+
+    $history_data = array(
+        'applied_price' => $applied_price,
+        'applied_at' => current_time('mysql'),
+    );
+
+    if ($existing_history) {
+        $wpdb->update($table_history, $history_data, array('id' => $existing_history->id));
+    } else {
+        $wpdb->insert($table_history, array_merge($history_data, array(
+            'rule_id' => $rule->id,
+            'product_id' => $product_id,
+            'variation_id' => $variation_id ?: null,
+            'sku' => $sku,
+            'original_price' => $original_price,
+            'original_sale_price' => $original_sale_price,
+        )));
+    }
+
+    return $applied_price;
+}
+
 function handle_delete_rule($wpdb, $table_rules) {
     check_admin_referer('dynamic_pricing_action', 'dp_nonce');
     
@@ -621,7 +576,10 @@ function handle_delete_rule($wpdb, $table_rules) {
     
     if ($rule) {
         // Restore original prices before deleting
-        restore_products_for_rule($rule);
+        if (!restore_products_for_rule($rule)) {
+            add_settings_error('dynamic_pricing', 'rule_restore_failed', 'The rule was not deleted because one or more product prices could not be restored.', 'error');
+            return;
+        }
         
         // Delete the rule
         $wpdb->delete($table_rules, ['id' => $rule_id]);
@@ -708,37 +666,20 @@ function handle_reverse_rule($wpdb, $table_rules, $table_history) {
     $restored_count = 0;
     
     foreach ($unrestored as $change) {
-        $restored = false;
-        
-        // Restore product/variation to original price
-        if ($change->variation_id) {
-            $variation = wc_get_product($change->variation_id);
-            if ($variation) {
-                $variation->set_regular_price($change->original_price);
-                $variation->save();
-                $restored = true;
-            }
-        } elseif ($change->product_id) {
-            $product = wc_get_product($change->product_id);
-            if ($product) {
-                $product->set_regular_price($change->original_price);
-                $product->save();
-                $restored = true;
-            }
-        }
+        $restored = restore_dynamic_price_history_entry($change);
         
         if ($restored) {
-            // Mark as restored in history
-            $wpdb->update($table_history, 
-                ['restored_at' => current_time('mysql')],
-                ['id' => $change->id]
-            );
             $restored_count++;
         }
     }
     
-    // Deactivate the rule after reversing
-    $wpdb->update($table_rules, ['active' => 0], ['id' => $rule_id]);
+    $remaining = (int)$wpdb->get_var($wpdb->prepare(
+        "SELECT COUNT(*) FROM {$table_history} WHERE rule_id = %d AND restored_at IS NULL",
+        $rule_id
+    ));
+    if ($remaining === 0) {
+        $wpdb->update($table_rules, ['active' => 0], ['id' => $rule_id]);
+    }
     
     if ($restored_count > 0) {
         add_settings_error('dynamic_pricing', 'prices_reversed', 
@@ -749,68 +690,105 @@ function handle_reverse_rule($wpdb, $table_rules, $table_history) {
     }
 }
 
-/**
- * Check for expired rules and automatically restore original prices
- * This should be called on page load or via cron
- */
+function schedule_dynamic_pricing_restore_action($rule_id, $timestamp) {
+    $rule_id = absint($rule_id);
+    $timestamp = max(time() + 5, (int)$timestamp);
+    $args = array($rule_id);
+
+    if (function_exists('as_schedule_single_action')) {
+        as_schedule_single_action(
+            $timestamp,
+            'importify_restore_dynamic_pricing_rule',
+            $args,
+            'importify-dynamic-pricing'
+        );
+        return true;
+    }
+
+    if (!wp_next_scheduled('importify_restore_dynamic_pricing_rule', $args)) {
+        wp_schedule_single_event($timestamp, 'importify_restore_dynamic_pricing_rule', $args);
+    }
+    return true;
+}
+
+function schedule_dynamic_pricing_rule_restore($rule_id, $end_datetime) {
+    if (empty($end_datetime)) {
+        return false;
+    }
+
+    $gmt_datetime = get_gmt_from_date($end_datetime);
+    $timestamp = strtotime($gmt_datetime . ' UTC');
+    if (!$timestamp) {
+        return false;
+    }
+
+    return schedule_dynamic_pricing_restore_action($rule_id, $timestamp);
+}
+
+function restore_expired_dynamic_pricing_rule($rule_id) {
+    global $wpdb;
+
+    $table_rules = $wpdb->prefix . 'dynamic_pricing_rules';
+    $table_history = $wpdb->prefix . 'dynamic_price_history';
+    $rule_id = absint($rule_id);
+    $rule = $wpdb->get_row($wpdb->prepare(
+        "SELECT * FROM {$table_rules} WHERE id = %d AND active = 1",
+        $rule_id
+    ));
+
+    if (!$rule) {
+        return;
+    }
+
+    if (empty($rule->end_datetime)) {
+        return;
+    }
+
+    if ($rule->end_datetime >= current_time('mysql')) {
+        schedule_dynamic_pricing_rule_restore($rule_id, $rule->end_datetime);
+        return;
+    }
+
+    $batch = $wpdb->get_results($wpdb->prepare(
+        "SELECT * FROM {$table_history} WHERE rule_id = %d AND restored_at IS NULL ORDER BY id ASC LIMIT %d",
+        $rule_id,
+        100
+    ));
+
+    foreach ($batch as $change) {
+        restore_dynamic_price_history_entry($change);
+    }
+
+    $remaining = (int)$wpdb->get_var($wpdb->prepare(
+        "SELECT COUNT(*) FROM {$table_history} WHERE rule_id = %d AND restored_at IS NULL",
+        $rule_id
+    ));
+
+    if ($remaining > 0) {
+        schedule_dynamic_pricing_restore_action($rule_id, time() + 10);
+        return;
+    }
+
+    $wpdb->update($table_rules, array('active' => 0), array('id' => $rule_id));
+}
+
+/** Queue expired rules for asynchronous, batched price restoration. */
 function check_and_restore_expired_rules() {
     global $wpdb;
     
     $table_rules = $wpdb->prefix . 'dynamic_pricing_rules';
-    $table_history = $wpdb->prefix . 'dynamic_price_history';
-    
-    // Find all active rules that have expired
-    $expired_rules = $wpdb->get_results($wpdb->prepare(
-        "SELECT * FROM {$table_rules} WHERE active = 1 AND end_datetime IS NOT NULL AND end_datetime < %s",
+    $expired_rules = $wpdb->get_col($wpdb->prepare(
+        "SELECT id FROM {$table_rules} WHERE active = 1 AND end_datetime IS NOT NULL AND end_datetime < %s",
         current_time('mysql')
     ));
-    
-    $total_restored = 0;
-    
-    foreach ($expired_rules as $rule) {
-        // Get all unrestored price changes for this rule
-        $unrestored = $wpdb->get_results($wpdb->prepare(
-            "SELECT * FROM {$table_history} WHERE rule_id = %d AND restored_at IS NULL",
-            $rule->id
-        ));
-        
-        foreach ($unrestored as $change) {
-            $restored = false;
-            
-            // Restore product/variation to original price
-            if ($change->variation_id) {
-                $variation = wc_get_product($change->variation_id);
-                if ($variation) {
-                    $variation->set_regular_price($change->original_price);
-                    $variation->save();
-                    $restored = true;
-                }
-            } elseif ($change->product_id) {
-                $product = wc_get_product($change->product_id);
-                if ($product) {
-                    $product->set_regular_price($change->original_price);
-                    $product->save();
-                    $restored = true;
-                }
-            }
-            
-            if ($restored) {
-                // Mark as restored in history
-                $wpdb->update($table_history, 
-                    ['restored_at' => current_time('mysql')],
-                    ['id' => $change->id]
-                );
-                $total_restored++;
-            }
-        }
-        
-        // Deactivate the expired rule
-        $wpdb->update($table_rules, ['active' => 0], ['id' => $rule->id]);
+
+    foreach ($expired_rules as $rule_id) {
+        schedule_dynamic_pricing_restore_action($rule_id, time() + 5);
     }
-    
+
     return [
         'expired_rules_count' => count($expired_rules),
-        'restored_products_count' => $total_restored
+        'restored_products_count' => 0
     ];
 }
 
@@ -829,6 +807,8 @@ function register_dynamic_pricing_cron() {
 function cron_check_expired_rules() {
     check_and_restore_expired_rules();
 }
+
+add_action('importify_restore_dynamic_pricing_rule', 'restore_expired_dynamic_pricing_rule', 10, 1);
 
 // Hook the cron event
 add_action('importify_check_expired_pricing_rules', 'cron_check_expired_rules');
