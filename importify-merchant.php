@@ -2,7 +2,7 @@
 /**
  * Plugin Name: ProductSync Merchant for Importify
  * Description: Import unlimited products on demand from any B2B supplier or marketplace. Review supplier stock and price updates from your WooCommerce dashboard.
- * Version: 2.0.6
+ * Version: 2.0.7
  * Author: Importify
  * Author URI: https://importify.co.za
  * License: GPL v2 or later
@@ -90,6 +90,10 @@ class Importify_Merchant {
 
         // Ensure database tables exist
         add_action('admin_init', array($this, 'ensure_database_tables'));
+
+        // Auto-draft published products when their stock becomes unavailable.
+        add_action('woocommerce_product_set_stock_status', 'importify_auto_draft_out_of_stock_product', 10, 3);
+        add_action('woocommerce_variation_set_stock_status', 'importify_auto_draft_out_of_stock_product', 10, 3);
 
         // Add Sales & Stock Insights submenu
         //add_action('admin_menu', array($this, 'add_insights_menu'));
@@ -356,9 +360,6 @@ class Importify_Merchant {
     if (strpos($hook, 'productsync-merchant-for-importify-insights') !== false) {
         wp_enqueue_style('productsync-merchant-for-importify-google-fonts', IMPORTIFY_MERCHANT_PLUGIN_URL . 'assets/css/vendor/google-fonts-inter.css', array(), IMPORTIFY_MERCHANT_VERSION);
     }
-    if (strpos($hook, 'productsync-merchant-for-importify-disable-stock') !== false) {
-        wp_enqueue_style('productsync-merchant-for-importify-disable-stock', IMPORTIFY_MERCHANT_PLUGIN_URL . 'assets/css/disable_stock.css', array(), IMPORTIFY_MERCHANT_VERSION);
-    }
     if (strpos($hook, 'productsync-merchant-for-importify-upgrade') !== false) {
         wp_enqueue_style('productsync-merchant-for-importify-upgrade-tailwind', IMPORTIFY_MERCHANT_PLUGIN_URL . 'assets/css/vendor/tailwind.min.css', array(), '2.2.19');
     }
@@ -474,6 +475,65 @@ class Importify_Merchant {
         include IMPORTIFY_MERCHANT_PLUGIN_DIR . 'admin/upgrade.php';
     }
 
+}
+
+function importify_disable_out_of_stock_products() {
+    $product_ids = get_posts(array(
+        'post_type' => 'product',
+        'post_status' => 'publish',
+        'posts_per_page' => -1,
+        'fields' => 'ids',
+        'meta_query' => array(
+            array(
+                'key' => '_stock_status',
+                'value' => 'outofstock',
+                'compare' => '=',
+            ),
+        ),
+    ));
+
+    $drafted_count = 0;
+    foreach ($product_ids as $product_id) {
+        $product = wc_get_product($product_id);
+        if (!$product || $product->get_status() !== 'publish' || $product->get_stock_status() !== 'outofstock') {
+            continue;
+        }
+
+        $product->set_status('draft');
+        $product->save();
+        $drafted_count++;
+    }
+
+    return $drafted_count;
+}
+
+function importify_auto_draft_out_of_stock_product($product_id, $stock_status, $product = null) {
+    if (get_option('importify_disable_out_of_stock', 'no') !== 'yes' || $stock_status !== 'outofstock') {
+        return;
+    }
+
+    if (!$product || !is_a($product, 'WC_Product')) {
+        $product = wc_get_product($product_id);
+    }
+
+    if (!$product || $product->get_status() !== 'publish') {
+        return;
+    }
+
+    if ($product->is_type('variation')) {
+        $parent = wc_get_product($product->get_parent_id());
+        if (!$parent || $parent->get_stock_status() !== 'outofstock') {
+            return;
+        }
+        $product = $parent;
+    }
+
+    if ($product->get_status() !== 'publish') {
+        return;
+    }
+
+    $product->set_status('draft');
+    $product->save();
 }
 
 // Initialize the plugin

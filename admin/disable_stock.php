@@ -17,13 +17,15 @@ if (!current_user_can('manage_woocommerce')) {
 // Logic for handling form submission stays the same
 $message = '';
 if (isset($_POST['disable_stock_submit'])) {
+    check_admin_referer('importify_disable_stock_settings', 'disable_stock_nonce');
     $disable_stock = isset($_POST['disable_stock']) ? 'yes' : 'no';
-    update_option('importify_disable_out_of_stock', $disable_stock);
 
     if ($disable_stock === 'yes') {
         $disabled_count = importify_disable_out_of_stock_products();
+        update_option('importify_disable_out_of_stock', 'yes');
         $message = sprintf(esc_html__('Settings saved. %d products were successfully processed.', 'productsync-merchant-for-importify'), $disabled_count);
     } else {
+        update_option('importify_disable_out_of_stock', 'no');
         $message = esc_html__('Settings saved. Automatic disabling is currently inactive.', 'productsync-merchant-for-importify');
     }
 }
@@ -55,6 +57,7 @@ $is_enabled = ($current_setting === 'yes');
     <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
         <div class="p-6 md:p-8">
             <form method="post" class="space-y-6">
+                <?php wp_nonce_field('importify_disable_stock_settings', 'disable_stock_nonce'); ?>
                 <div class="flex flex-col md:flex-row md:items-start justify-between gap-6">
                     <div class="max-w-xl">
                         <h2 class="text-lg font-semibold text-slate-900 mb-2">
