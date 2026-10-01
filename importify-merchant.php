@@ -2,7 +2,7 @@
 /**
  * Plugin Name: ProductSync Merchant for Importify
  * Description: Import unlimited products on demand from any B2B supplier or marketplace. Review supplier stock and price updates from your WooCommerce dashboard.
- * Version: 2.0.3
+ * Version: 2.0.4
  * Author: Importify
  * Author URI: https://importify.co.za
  * License: GPL v2 or later
@@ -291,21 +291,25 @@ class Importify_Merchant {
     if (strpos($hook,'settings') !== false) {
         wp_enqueue_style('productsync-merchant-for-importify-settings', IMPORTIFY_MERCHANT_PLUGIN_URL . 'assets/css/settings.css', array(), IMPORTIFY_MERCHANT_VERSION);
     }
-    // Products Page JS
-    if (strpos($hook, 'products') !== false) {
+    // Browse & Import Products page JS
+    if (strpos($hook, 'page_productsync-merchant-for-importify-products') !== false) {
         wp_enqueue_script('productsync-merchant-for-importify-products', IMPORTIFY_MERCHANT_PLUGIN_URL . 'assets/js/products.js', array('jquery'), IMPORTIFY_MERCHANT_VERSION, true);
     }
     // Browse Page JS
-    if (strpos($hook, 'productsync-merchant-for-importify-products') !== false) {
+    if (strpos($hook, 'page_productsync-merchant-for-importify-products') !== false) {
         wp_enqueue_script('productsync-merchant-for-importify-browse', IMPORTIFY_MERCHANT_PLUGIN_URL . 'assets/js/browse.js', array('jquery'), IMPORTIFY_MERCHANT_VERSION, true);
     }
     // Browse Page style
-    if (strpos($hook, 'productsync-merchant-for-importify-products') !== false) {
+    if (strpos($hook, 'page_productsync-merchant-for-importify-products') !== false) {
         wp_enqueue_style('productsync-merchant-for-importify-browse', IMPORTIFY_MERCHANT_PLUGIN_URL . 'assets/css/browse.css', array(), IMPORTIFY_MERCHANT_VERSION);
     }
     // Imported page JS
     if (strpos($hook, 'imported') !== false) {
-        wp_enqueue_script('productsync-merchant-for-importify-imported', IMPORTIFY_MERCHANT_PLUGIN_URL . 'assets/js/imported.js', array('jquery'), IMPORTIFY_MERCHANT_VERSION, true);
+        wp_enqueue_script('productsync-merchant-for-importify-imported', IMPORTIFY_MERCHANT_PLUGIN_URL . 'assets/js/imported.js', array('jquery', 'productsync-merchant-for-importify-admin'), IMPORTIFY_MERCHANT_VERSION, true);
+        wp_localize_script('productsync-merchant-for-importify-imported', 'importifyImported', array(
+            'currencySymbol' => get_woocommerce_currency_symbol(),
+            'editProductUrl' => admin_url('post.php?action=edit&post=')
+        ));
     }
     // Imported Page Style
     if (strpos($hook, 'imported') !== false) {

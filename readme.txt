@@ -6,7 +6,7 @@ Tested up to: 7.1
 Requires PHP: 7.4
 WC requires at least: 5.0
 WC tested up to: 8.0
-Stable tag: 2.0.3
+Stable tag: 2.0.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -143,6 +143,9 @@ No. Default SEO titles and metadata are generated locally on your server. Third-
 ---
 
 == Changelog ==
+
+= 2.0.4 =
+* Fixed Import and included custom stock edits.
 
 = 2.0.3 =
 * Refined products page.

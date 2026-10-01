@@ -96,6 +96,61 @@ class Importify_Merchant_AJAX_Handlers {
         return 0;
     }
 
+    private function apply_custom_stock_override($product, $stock_data) {
+        if (!is_array($product) || !is_array($stock_data)) {
+            return $product;
+        }
+
+        $wc_data = $product['woocommerce'] ?? array();
+        $sku = $wc_data['sku'] ?? '';
+        if ($sku === '' || !array_key_exists($sku, $stock_data)) {
+            return $product;
+        }
+
+        $quantity = max(0, intval($stock_data[$sku]));
+        $product['woocommerce']['stock_quantity'] = $quantity;
+        $product['woocommerce']['manage_stock'] = true;
+        $product['woocommerce']['stock_status'] = $quantity > 0 ? 'instock' : 'outofstock';
+
+        $stock = $product['woocommerce']['stock'] ?? array();
+        if (!is_array($stock)) {
+            $stock = array();
+        }
+        $product['woocommerce']['stock'] = array_merge($stock, array(
+            'quantity' => $quantity,
+            'manage_stock' => true,
+            'stock_status' => $quantity > 0 ? 'instock' : 'outofstock',
+        ));
+
+        $variants = $product['woocommerce']['variants'] ?? array();
+        if (is_array($variants) && !empty($variants)) {
+            $variant_count = count($variants);
+            $base_quantity = intdiv($quantity, $variant_count);
+            $remainder = $quantity % $variant_count;
+
+            foreach ($variants as $index => $variant) {
+                $variant_quantity = $base_quantity + ($index < $remainder ? 1 : 0);
+                $variants[$index]['stock_quantity'] = $variant_quantity;
+                $variants[$index]['inventory_quantity'] = $variant_quantity;
+                $variants[$index]['manage_stock'] = true;
+
+                $variant_stock = $variant['stock'] ?? array();
+                if (!is_array($variant_stock)) {
+                    $variant_stock = array();
+                }
+                $variants[$index]['stock'] = array_merge($variant_stock, array(
+                    'quantity' => $variant_quantity,
+                    'manage_stock' => true,
+                    'stock_status' => $variant_quantity > 0 ? 'instock' : 'outofstock',
+                ));
+            }
+
+            $product['woocommerce']['variants'] = $variants;
+        }
+
+        return $product;
+    }
+
     /**
      * Add a small admin page to run test imports
      */
@@ -731,12 +786,9 @@ class Importify_Merchant_AJAX_Handlers {
                     $discount_percentage = $markup_value;
                 }
 
-                // Handle custom stock if specified
+                // Apply custom stock to every stock field consumed by the WooCommerce REST mapper.
                 if ($stock_handling === 'edit-bulk') {
-                    $sku = $wc_data['sku'] ?? '';
-                    if (isset($stock_data[$sku])) {
-                        $product['woocommerce']['stock_quantity'] = intval($stock_data[$sku]);
-                    }
+                    $product = $this->apply_custom_stock_override($product, $stock_data);
                 }
 
                 // Add supplier_id to meta if not present
@@ -925,12 +977,9 @@ class Importify_Merchant_AJAX_Handlers {
                     $discount_percentage = $markup_value;
                 }
 
-                // Handle custom stock if specified
+                // Apply custom stock to every stock field consumed by the WooCommerce REST mapper.
                 if ($stock_handling === 'edit-bulk') {
-                    $sku = $wc_data['sku'] ?? '';
-                    if (isset($stock_data[$sku])) {
-                        $product['woocommerce']['stock_quantity'] = intval($stock_data[$sku]);
-                    }
+                    $product = $this->apply_custom_stock_override($product, $stock_data);
                 }
 
                 // Import using the REST API-based importer

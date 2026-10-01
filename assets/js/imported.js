@@ -51,12 +51,12 @@ jQuery(document).ready(function($) {
                 <tr>
                     <td class="check-column"><input type="checkbox" class="discontinued-checkbox" value="${product.id}"></td>
                     <td>
-                        <strong><a href="<?php echo admin_url('post.php?action=edit&post='); ?>${product.id}" target="_blank">${product.name}</a></strong>
+                        <strong><a href="${importifyImported.editProductUrl}${encodeURIComponent(product.id)}" target="_blank">${product.name}</a></strong>
                     </td>
                     <td>${product.sku}</td>
                     <td>${product.price}</td>
                     <td>${product.discontinued_date || '—'}</td>
-                    <td><span class="status-badge discontinued"><?php _e('Discontinued', 'productsync-merchant-for-importify'); ?></span></td>
+                    <td><span class="status-badge discontinued">Discontinued</span></td>
                     <td>
                         <button class="action-button delete" data-product-id="${product.id}">Delete</button>
                     </td>
@@ -69,7 +69,7 @@ jQuery(document).ready(function($) {
         // Attach delete handlers for discontinued products
         $('#discontinued-products-tbody').find('.action-button.delete').on('click', function() {
             const productId = $(this).data('product-id');
-            if (confirm('<?php _e('Are you sure you want to delete this product?', 'productsync-merchant-for-importify'); ?>')) {
+            if (confirm('Are you sure you want to delete this product?')) {
                 deleteProduct(productId);
             }
         });
@@ -105,7 +105,7 @@ jQuery(document).ready(function($) {
             return;
         }
 
-        const currencySymbol = '<?php echo $currency_symbol; ?>';
+        const currencySymbol = importifyImported.currencySymbol || '';
         
         // Sort products based on selected option
         const sortBy = $('#imported-sort-by').val();
@@ -139,7 +139,7 @@ jQuery(document).ready(function($) {
         let html = '';
         products.forEach(product => {
             const status = product.status === 'publish' ? 'publish' : 'draft';
-            const statusLabel = status === 'publish' ? '<?php _e('Published', 'productsync-merchant-for-importify'); ?>' : '<?php _e('Draft', 'productsync-merchant-for-importify'); ?>';
+            const statusLabel = status === 'publish' ? 'Published' : 'Draft';
             const stock = parseInt(product.stock);
             const isUnmanaged = stock === 999; // Special value for unmanaged stock
             const displayStock = isUnmanaged ? '∞' : (isNaN(stock) ? '0' : stock);
@@ -151,19 +151,19 @@ jQuery(document).ready(function($) {
             html += `
                 <tr class="${rowClass}">
                     <td>
-                        <strong><a href="<?php echo admin_url('post.php?action=edit&post='); ?>${product.id}" target="_blank">${product.name}</a></strong>${typeLabel}
+                        <strong><a href="${importifyImported.editProductUrl}${encodeURIComponent(product.id)}" target="_blank">${product.name}</a></strong>${typeLabel}
                     </td>
                     <td>${product.sku}</td>
                     <td><strong>${currencySymbol}${parseFloat(product.price || 0).toFixed(2).replace('.', ',')}</strong></td>
                     <td>
                         <div style="display: flex; flex-direction: column; gap: 5px;">
-                            <input type="number" step="0.01" class="price-input" data-product-id="${product.id}" data-original-price="${product.price}" placeholder="<?php _e('New price', 'productsync-merchant-for-importify'); ?>" ${productType === 'variable' ? 'disabled' : ''}>
+                            <input type="number" step="0.01" class="price-input" data-product-id="${product.id}" data-original-price="${product.price}" placeholder="New price" ${productType === 'variable' ? 'disabled' : ''}>
                             ${productType === 'variable' ? `<small style="color: #d32f2f; font-weight: 600;">⚠️ Variable product - will override all variant prices</small>` : ''}
                         </div>
                     </td>
                     <td><strong class="${stockClass}">${displayStock}</strong></td>
                     <td>
-                        <input type="number" step="1" class="stock-input" data-product-id="${product.id}" data-original-stock="${stock}" placeholder="<?php _e('New stock', 'productsync-merchant-for-importify'); ?>" ${isUnmanaged ? 'title="Stock management disabled"' : ''}>
+                        <input type="number" step="1" class="stock-input" data-product-id="${product.id}" data-original-stock="${stock}" placeholder="New stock" ${isUnmanaged ? 'title="Stock management disabled"' : ''}>
                     </td>
                     <td><span class="status-badge ${status}">${statusLabel}</span></td>
                 </tr>
@@ -208,7 +208,7 @@ jQuery(document).ready(function($) {
     // Save all changes
     $('#save-all-changes').on('click', function() {
         const button = $(this);
-        button.prop('disabled', true).text('<?php _e('Saving...', 'productsync-merchant-for-importify'); ?>');
+        button.prop('disabled', true).text('Saving...');
         
         $.ajax({
             url: ajaxurl,
@@ -219,20 +219,20 @@ jQuery(document).ready(function($) {
                 changes: changedProducts,
             },
             success: function(response) {
-                button.prop('disabled', false).text('<?php _e('Save All Changes', 'productsync-merchant-for-importify'); ?>');
+                button.prop('disabled', false).text('Save All Changes');
                 
                 if (response.success) {
-                    alert('<?php _e('Changes saved successfully!', 'productsync-merchant-for-importify'); ?>');
+                    alert('Changes saved successfully!');
                     changedProducts = {};
                     button.hide();
                     loadProducts(currentPage);
                 } else {
-                    alert('<?php _e('Error saving changes:', 'productsync-merchant-for-importify'); ?> ' + response.data);
+                    alert('Error saving changes: ' + response.data);
                 }
             },
             error: function() {
-                button.prop('disabled', false).text('<?php _e('Save All Changes', 'productsync-merchant-for-importify'); ?>');
-                alert('<?php _e('Connection error', 'productsync-merchant-for-importify'); ?>');
+                button.prop('disabled', false).text('Save All Changes');
+                alert('Connection error');
             }
         });
     });
