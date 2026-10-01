@@ -1,6 +1,5 @@
 jQuery(document).ready(function($) {
     const nonce = $('[name="nonce"]').val();
-    const accountToken = '<?php echo esc_js($merchant_settings['account_api_token'] ?? ''); ?>';
     const apiUrl = importifyMerchant.apiUrl;
     
     // Save merchant settings
@@ -12,11 +11,11 @@ jQuery(document).ready(function($) {
         var apiUrl = importifyMerchant.apiUrl;
         
         if (!accountToken.trim()) {
-            alert('<?php echo esc_js(__('Account API Token is required', 'productsync-merchant-for-importify')); ?>');
+            alert('Account API Token is required');
             return;
         }
         
-        $btn.prop('disabled', true).text('<?php _e('Validating...', 'productsync-merchant-for-importify'); ?>');
+        $btn.prop('disabled', true).text('Validating...');
         
         $.ajax({
             url: ajaxurl,
@@ -29,17 +28,17 @@ jQuery(document).ready(function($) {
             },
             success: function(response) {
                 if (response.success) {
-                    alert('<?php echo esc_js(__('Settings saved successfully!', 'productsync-merchant-for-importify')); ?>');
-                    $btn.prop('disabled', false).text('<?php _e('Save Account Settings', 'productsync-merchant-for-importify'); ?>');
+                    alert('Settings saved successfully!');
+                    $btn.prop('disabled', false).text('Save Account Settings');
                     location.reload();
                 } else {
-                    alert('<?php _e('Validation failed:', 'productsync-merchant-for-importify'); ?> ' + response.data);
-                    $btn.prop('disabled', false).text('<?php _e('Save Account Settings', 'productsync-merchant-for-importify'); ?>');
+                    alert('Validation failed: ' + response.data);
+                    $btn.prop('disabled', false).text('Save Account Settings');
                 }
             },
             error: function() {
-                alert('<?php _e('Connection error', 'productsync-merchant-for-importify'); ?>');
-                $btn.prop('disabled', false).text('<?php _e('Save Account Settings', 'productsync-merchant-for-importify'); ?>');
+                alert('Connection error');
+                $btn.prop('disabled', false).text('Save Account Settings');
             }
         });
     });
@@ -47,10 +46,10 @@ jQuery(document).ready(function($) {
     // Open add supplier modal
     $('#add-supplier-btn').on('click', function() {
         $('#modal-action').val('add');
-        $('#modal-title').text('<?php _e('Add New Supplier', 'productsync-merchant-for-importify'); ?>');
+        $('#modal-title').text('Add New Supplier');
         $('#supplier-form')[0].reset();
         $('#modal-supplier-id').prop('readonly', false);
-        $('#save-supplier-btn').text('<?php _e('Add Supplier', 'productsync-merchant-for-importify'); ?>');
+        $('#save-supplier-btn').text('Add Supplier');
         $('#supplier-modal').addClass('show');
     });
     
@@ -66,17 +65,17 @@ jQuery(document).ready(function($) {
         var supplierName = $row.find('td:first').text();
         
         $('#modal-action').val('update');
-        $('#modal-title').text('<?php _e('Edit Supplier', 'productsync-merchant-for-importify'); ?>');
+        $('#modal-title').text('Edit Supplier');
         $('#modal_supplier_name').val(supplierName);
         $('#modal_supplier_id').val(supplierId).prop('readonly', true);
-        $('#save-supplier-btn').text('<?php _e('Update Supplier', 'productsync-merchant-for-importify'); ?>');
+        $('#save-supplier-btn').text('Update Supplier');
         
         $('#supplier-modal').addClass('show');
     });
     
     // Delete supplier
     $('.delete-supplier-btn').on('click', function() {
-        if (!confirm('<?php _e('Are you sure you want to delete this supplier?', 'productsync-merchant-for-importify'); ?>')) {
+        if (!confirm('Are you sure you want to delete this supplier?')) {
             return;
         }
         
@@ -100,11 +99,11 @@ jQuery(document).ready(function($) {
                         }
                     });
                 } else {
-                    alert('<?php _e('Error:', 'productsync-merchant-for-importify'); ?> ' + response.data);
+                    alert('Error: ' + response.data);
                 }
             },
             error: function() {
-                alert('<?php _e('Connection error', 'productsync-merchant-for-importify'); ?>');
+                alert('Connection error');
             }
         });
     });
@@ -118,11 +117,11 @@ jQuery(document).ready(function($) {
         var apiEndpoint = $('#modal_api_endpoint').val();
         
         if (!supplierId.trim() || !apiEndpoint.trim()) {
-            $result.removeClass('success').addClass('error').text('✗ <?php _e('All fields required for test', 'productsync-merchant-for-importify'); ?>').show();
+            $result.removeClass('success').addClass('error').text('✗ All fields required for test').show();
             return;
         }
         
-        $btn.prop('disabled', true).text('<?php _e('Testing...', 'productsync-merchant-for-importify'); ?>');
+        $btn.prop('disabled', true).text('Testing...');
         $result.hide();
         
         $.ajax({
@@ -140,11 +139,11 @@ jQuery(document).ready(function($) {
                 } else {
                     $result.removeClass('success').addClass('error').text('✗ ' + response.data).show();
                 }
-                $btn.prop('disabled', false).text('<?php _e('Test Connection', 'productsync-merchant-for-importify'); ?>');
+                $btn.prop('disabled', false).text('Test Connection');
             },
             error: function() {
-                $result.removeClass('success').addClass('error').text('✗ <?php _e('Connection error', 'productsync-merchant-for-importify'); ?>').show();
-                $btn.prop('disabled', false).text('<?php _e('Test Connection', 'productsync-merchant-for-importify'); ?>');
+                $result.removeClass('success').addClass('error').text('✗ Connection error').show();
+                $btn.prop('disabled', false).text('Test Connection');
             }
         });
     });
@@ -160,16 +159,17 @@ jQuery(document).ready(function($) {
         var $btn = $('#save-supplier-btn');
         
         if (!supplierId.trim() || !supplierName.trim() || !apiEndpoint.trim()) {
-            alert('<?php _e('All fields are required', 'productsync-merchant-for-importify'); ?>');
+            alert('All fields are required');
             return;
         }
         
+        var accountToken = $('#account_api_token').val() || '';
         if (!accountToken.trim()) {
-            alert('<?php _e('Account API Token not found. Please save account settings first.', 'productsync-merchant-for-importify'); ?>');
+            alert('Account API Token not found. Please save account settings first.');
             return;
         }
         
-        $btn.prop('disabled', true).text('<?php _e('Saving...', 'productsync-merchant-for-importify'); ?>');
+        $btn.prop('disabled', true).text('Saving...');
         
         var ajaxAction = action === 'add' ? 'importify_add_supplier' : 'importify_update_supplier';
         
@@ -190,13 +190,13 @@ jQuery(document).ready(function($) {
                     $('#supplier-modal').removeClass('show');
                     location.reload();
                 } else {
-                    alert('<?php _e('Error:', 'productsync-merchant-for-importify'); ?> ' + response.data);
-                    $btn.prop('disabled', false).text('<?php _e('Save', 'productsync-merchant-for-importify'); ?>');
+                    alert('Error: ' + response.data);
+                    $btn.prop('disabled', false).text('Save');
                 }
             },
             error: function() {
-                alert('<?php _e('Connection error', 'productsync-merchant-for-importify'); ?>');
-                $btn.prop('disabled', false).text('<?php _e('Save', 'productsync-merchant-for-importify'); ?>');
+                alert('Connection error');
+                $btn.prop('disabled', false).text('Save');
             }
         });
     });
@@ -213,11 +213,11 @@ jQuery(document).ready(function($) {
         var consumerSecret = $('#wc_consumer_secret').val();
         
         if (!consumerKey.trim() || !consumerSecret.trim()) {
-            $result.removeClass('success').addClass('error').text('<?php _e('Please enter both Consumer Key and Consumer Secret', 'productsync-merchant-for-importify'); ?>').show();
+            $result.removeClass('success').addClass('error').text('Please enter both Consumer Key and Consumer Secret').show();
             return;
         }
         
-        $btn.prop('disabled', true).text('<?php _e('Testing...', 'productsync-merchant-for-importify'); ?>');
+        $btn.prop('disabled', true).text('Testing...');
         $result.hide();
         
         $.ajax({
@@ -235,11 +235,11 @@ jQuery(document).ready(function($) {
                 } else {
                     $result.removeClass('success').addClass('error').text('✗ ' + response.data).show();
                 }
-                $btn.prop('disabled', false).text('<?php _e('Test Connection', 'productsync-merchant-for-importify'); ?>');
+                $btn.prop('disabled', false).text('Test Connection');
             },
             error: function() {
-                $result.removeClass('success').addClass('error').text('<?php _e('Connection error - could not reach WordPress', 'productsync-merchant-for-importify'); ?>').show();
-                $btn.prop('disabled', false).text('<?php _e('Test Connection', 'productsync-merchant-for-importify'); ?>');
+                $result.removeClass('success').addClass('error').text('Connection error - could not reach WordPress').show();
+                $btn.prop('disabled', false).text('Test Connection');
             }
         });
     });
@@ -253,11 +253,11 @@ jQuery(document).ready(function($) {
         var consumerSecret = $('#wc_consumer_secret').val();
         
         if (!consumerKey.trim() || !consumerSecret.trim()) {
-            alert('<?php _e('Both Consumer Key and Consumer Secret are required', 'productsync-merchant-for-importify'); ?>');
+            alert('Both Consumer Key and Consumer Secret are required');
             return;
         }
         
-        $btn.prop('disabled', true).text('<?php _e('Saving...', 'productsync-merchant-for-importify'); ?>');
+        $btn.prop('disabled', true).text('Saving...');
         
         $.ajax({
             url: ajaxurl,
@@ -270,16 +270,16 @@ jQuery(document).ready(function($) {
             },
             success: function(response) {
                 if (response.success) {
-                    alert('<?php _e('WooCommerce API settings saved successfully!', 'productsync-merchant-for-importify'); ?>');
-                    $btn.prop('disabled', false).text('<?php _e('Save API Settings', 'productsync-merchant-for-importify'); ?>');
+                    alert('WooCommerce API settings saved successfully!');
+                    $btn.prop('disabled', false).text('Save API Settings');
                 } else {
-                    alert('<?php _e('Error:', 'productsync-merchant-for-importify'); ?> ' + response.data);
-                    $btn.prop('disabled', false).text('<?php _e('Save API Settings', 'productsync-merchant-for-importify'); ?>');
+                    alert('Error: ' + response.data);
+                    $btn.prop('disabled', false).text('Save API Settings');
                 }
             },
             error: function() {
-                alert('<?php _e('Connection error', 'productsync-merchant-for-importify'); ?>');
-                $btn.prop('disabled', false).text('<?php _e('Save API Settings', 'productsync-merchant-for-importify'); ?>');
+                alert('Connection error');
+                $btn.prop('disabled', false).text('Save API Settings');
             }
         });
     });

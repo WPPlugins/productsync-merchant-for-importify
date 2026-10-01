@@ -35,7 +35,7 @@ $wc_api_settings = Importify_Merchant_Settings::get_all_wc_api();
                 <p class="text-sm text-gray-500 mt-1"><?php esc_html_e('Enter your Account API Token that you received when registering on Importify.', 'productsync-merchant-for-importify'); ?></p>
             </div>
             <div class="p-6">
-                <form id="merchant-settings-form" class="settings-form">
+                <form id="merchant-settings-form" class="settings-form" method="post">
                     <?php wp_nonce_field('importify_merchant_nonce', 'nonce'); ?>
                     
                     <div class="space-y-5">
