@@ -2,7 +2,7 @@
 /**
  * Plugin Name: ProductSync Merchant for Importify
  * Description: Import unlimited products on demand from any B2B supplier or marketplace. Review supplier stock and price updates from your WooCommerce dashboard.
- * Version: 2.0.9
+ * Version: 2.0.10
  * Author: Importify
  * Author URI: https://importify.co.za
  * License: GPL v2 or later
@@ -205,15 +205,15 @@ class Importify_Merchant {
             array($this, 'render_duplicate_finder_page')
         );
 
-        // Dynamic Pricing submenu
-        add_submenu_page(
-            'productsync-merchant-for-importify',
-            esc_html__('Dynamic Pricing Rules', 'productsync-merchant-for-importify'),
-            esc_html__('Dynamic Pricing', 'productsync-merchant-for-importify'),
-            'manage_woocommerce',
-            'productsync-merchant-for-importify-dynamic-pricing',
-            array($this, 'render_dynamic_pricing_page')
-        );
+        // Temporarily hidden while Dynamic Pricing is being fixed.
+        // add_submenu_page(
+        //     'productsync-merchant-for-importify',
+        //     esc_html__('Dynamic Pricing Rules', 'productsync-merchant-for-importify'),
+        //     esc_html__('Dynamic Pricing', 'productsync-merchant-for-importify'),
+        //     'manage_woocommerce',
+        //     'productsync-merchant-for-importify-dynamic-pricing',
+        //     array($this, 'render_dynamic_pricing_page')
+        // );
 
         // Bulk Editing submenu
         add_submenu_page(
