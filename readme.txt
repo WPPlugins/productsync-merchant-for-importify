@@ -6,7 +6,7 @@ Tested up to: 7.1
 Requires PHP: 7.4
 WC requires at least: 5.0
 WC tested up to: 8.0
-Stable tag: 2.0.10
+Stable tag: 2.0.11
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -14,108 +14,42 @@ Import unlimited products from B2B suppliers, compare catalog changes, track pri
 
 == Description ==
 
-**Don't let limits cap your business growth. Scale your WooCommerce store beyond boundaries.**
+**Stop letting manual spreadsheets and import limits cap your store's growth.**
 
 ![Importify Merchant](https://content.importify.co.za/importifycustomfiles/images/bdd378a9a5de881de8428c661b/20260527_155954_merchant_banner-1640x924.png.png)
 
-**ProductSync Merchant for Importify** bridges the gap between your WooCommerce store and supplier networks. Connect directly to supplier catalogs, browse marketplace listings, and import newly published products on demand—without handling cumbersome spreadsheets.
+**ProductSync Merchant for Importify** connects your WooCommerce store directly to B2B supplier networks. Browse supplier catalogs and marketplace listings, compare live price and stock changes, and import products on demand—no CSVs required.
 
-### Key Features at a Glance:
-* **Unlimited Product Imports & Suppliers:** Scale without catalog boundaries across both WooCommerce and Shopify supplier sources.
-* **Supplier Catalog Reference:** Easily compare imported WooCommerce products against refreshed supplier feeds to spot stock and price changes before syncing.
-* **Automated Pricing Rules & Markups:** Apply global or category markup rules instantly upon import to safeguard profit margins.
-* **Free Image CDN Offloading:** Speed up store performance by offloading product image delivery to a dedicated, high-speed CDN.
-* **Built-in SEO Generation:** Create optimized product titles, descriptions, and metadata directly from raw supplier product payloads.
-* **Auto-Draft Out-of-Stock Items:** Automatically set WooCommerce items to draft state when supplier inventory empties to preserve store reputation.
-* **Bulk Editing & Duplicate Detection:** Manage backend clutter with bulk editing tools and automated duplicate product finders.
-* **Optional Bring-Your-Own-Key AI:** Connect your own OpenAI, Claude, DeepSeek, Mistral, or Gemini keys for AI-assisted listing enhancements.
+### Why Merchants Choose Importify
+* **No More Spreadsheets:** Search, review, and import products directly from your WordPress dashboard instead of formatting daily CSV files.
+* **Prevent Overselling:** Compare refreshed supplier stock and pricing against your active WooCommerce catalog before syncing updates.
+* **Scale Faster:** Apply automated markup rules, optimize product SEO, offload images to a fast CDN, and publish in seconds.
 
-### The Pain Points We Solve:
-* **Eliminate Spreadsheet Errors:** Stop manually formatting and uploading daily CSV stock sheets. Search, review, and import products straight from your admin dashboard.
-* **Prevent Overselling & Stock Disputes:** Compare live supplier stock against active WooCommerce inventory to catch adjustments before orders are placed.
-* **Remove Scaling Bottlenecks:** Process high-resolution images, format SEO titles, apply price margins, and publish products in seconds.
+### Key Features
+* **Unlimited Imports & Suppliers:** Connect with unlimited WooCommerce and Shopify suppliers without catalog limits.
+* **Supplier Catalog Reference:** Spot stock adjustments and price changes by comparing imported items against refreshed supplier feeds.
+* **Automated Pricing & Markups:** Apply global or category-level markup rules automatically on import to protect your margins.
+* **Free Image CDN Offloading:** Serve high-resolution product images via a dedicated CDN to save local server bandwidth and speed up your store.
+* **Built-in SEO Generation:** Generate optimized titles, descriptions, and metadata locally on your server from raw supplier data.
+* **Auto-Draft Out-of-Stock Items:** Automatically switch products to draft status when supplier stock hits zero.
+* **Bulk Editing & Duplicate Detection:** Keep your catalog clean with bulk management tools and automated duplicate finders.
+* **Optional Bring-Your-Own-Key AI:** Optionally connect your own OpenAI, Claude, DeepSeek, Mistral, or Gemini API key for AI-assisted listing enhancements.
+* **Locally Bundled Admin UI:** Tailwind CSS (v2.2.19) and Font Awesome Free (v6.4.0) are bundled locally inside the plugin package.
 
-### How Catalog Distribution Works
-Automated scheduled catalog updates are driven on the supplier side. Suppliers use the companion **[Importify B2B Supplier Sync](https://wordpress.org/plugins/importify-b2b-supplier-sync/)** plugin and Importify web services to publish selected categories, brands, and tags. 
-
-* **20-Hour Refresh Cycle:** Supplier catalogs refresh automatically every 20 hours to detect new items, stock changes, and price adjustments.
-* **Merchant Workflow:** The merchant plugin retrieves refreshed supplier feeds, allowing store owners to browse new releases in **Products**, review active items in **Imported Products**, and reconcile stock/pricing in **Supplier Catalog Reference**.
-
----
+**Account Required:** A free or paid Importify Merchant account is required. Register at [https://importify.co.za/register](https://importify.co.za/register).
 
 == Installation ==
 
 ### Minimum Requirements
-* **PHP:** 7.4 or greater (8.0+ recommended)
-* **Database:** MySQL 5.5.5 or MariaDB 10.1 or greater
-* **WordPress:** 5.8 or higher
-* **WooCommerce:** 5.0 or higher
+1. **PHP:** 7.4 or greater (8.0+ recommended)
+2. **Database:** MySQL 5.5.5 or MariaDB 10.1 or greater
+3. **WordPress:** 5.8 or greater
+4. **WooCommerce:** 5.0 or greater
 
-### Step-by-Step Installation
-1. Log into your WordPress admin dashboard and navigate to **Plugins > Add New**.
-2. Search for `ProductSync Merchant for Importify`.
-3. Click **Install Now** and then **Activate** the plugin.
-4. Navigate to the **ProductSync Merchant** menu tab to link your Importify merchant account and start connecting suppliers.
-
----
-
-== External Services ==
-
-This plugin relies on external HTTP endpoints to import products, process images, validate account status, and optionally provide AI SEO enhancements.
-
-**Important Note on AI:** Built-in SEO metadata is generated entirely on your server from local product data. The plugin includes an *optional, opt-in* AI enhancement feature. No data is sent to AI providers unless you explicitly enter and test your own API key. Keys are stored locally in your WordPress database.
-
-=== Service 1: Importify Core API ===
-* **Service Domain:** `https://importify.co.za/api/`
-* **Provider:** Importify
-* **Purpose:** Validates merchant tokens, fetches marketplace catalogs, manages supplier approvals, and processes import sync requests.
-* **Data Sent:** Account API keys, supplier IDs, product identifiers, price/stock update payloads, and authorization headers.
-* **Trigger Event:** Account authentication, browsing marketplace items, updating product mappings, and executing stock/price syncs.
-
-=== Service 2: Importify Marketplace & Catalog Delivery ===
-* **Service Domain:** `https://items.importify.co.za/`
-* **Provider:** Importify
-* **Purpose:** Fetches public supplier `products.json` feeds for search and catalog browsing.
-* **Data Sent:** Supplier ID path parameters and catalog search query parameters.
-* **Trigger Event:** Browsing or searching supplier catalogs in the merchant interface.
-
-=== Service 3: Importify Image CDN / S3 ===
-* **Service Domain:** `https://content.importify.co.za/`
-* **Provider:** Importify / Amazon Web Services
-* **Purpose:** Serves and proxies high-resolution product images to offload local server bandwidth.
-* **Data Sent:** Image URLs and standard HTTPS request headers.
-* **Trigger Event:** Downloading or attaching supplier product media to WooCommerce.
-
-=== Service 4: Optional AI Providers (Bring-Your-Own-Key) ===
-* **Supported Providers:** 
-  * **OpenAI:** `https://api.openai.com/v1/`
-  * **Anthropic (Claude):** `https://api.anthropic.com/v1/`
-  * **DeepSeek:** `https://api.deepseek.com/v1/`
-  * **Mistral AI:** `https://api.mistral.ai/v1/`
-  * **Google Gemini:** `https://generativelanguage.googleapis.com/v1/`
-* **Purpose:** Allows merchants to optionally use their own API credentials for AI-assisted SEO content generation.
-* **Data Sent:** Merchant-provided API keys (for validation) and text generation prompts based on product details.
-* **Trigger Event:** Only when a merchant explicitly saves an API key and triggers AI optimization.
-
-=== Service 5: Google Fonts ===
-* **Service Domain:** `https://fonts.gstatic.com/`
-* **Provider:** Google LLC
-* **Purpose:** Renders the Inter font family on plugin admin pages.
-* **Data Sent:** Standard browser GET requests (IP address and browser user-agent).
-* **Trigger Event:** Loading designated plugin admin screens.
-
-=== Bundled Libraries & Resources ===
-* **Tailwind CSS (v2.2.19):** Bundled locally within the plugin directory.
-* **Font Awesome Free (v6.4.0):** Bundled locally within the plugin directory.
-
-=== Privacy Statements & Terms ===
-* [Importify Terms of Service](https://legal.importify.co.za/terms.html)
-* [Importify Privacy Policy](https://legal.importify.co.za/privacy.html)
-* [Google Privacy Policy](https://policies.google.com/privacy)
-
-*Account Requirement:* A free or paid Importify Merchant account is required. You can register at [importify.co.za/register](https://importify.co.za/register).
-
----
+### Setup Steps
+1. In your WordPress dashboard, go to **Plugins > Add New** and search for **ProductSync Merchant for Importify**.
+2. Click **Install Now**, then **Activate**.
+3. Open the **ProductSync Merchant** menu tab to link your Importify account and start connecting suppliers.
 
 == Screenshots ==
 
@@ -124,25 +58,35 @@ This plugin relies on external HTTP endpoints to import products, process images
 3. **Supplier Catalog Reference** - Review and compare supplier price and stock updates against active WooCommerce listings.
 4. **Automation & Pricing Settings** - Set markup rules, automated draft triggers, and AI configuration options.
 
----
+== External Services ==
 
-== FAQ ==
+This plugin connects to external Importify services (`https://importify.co.za/api/`, `https://items.importify.co.za/`, and `https://content.importify.co.za/`), Google Fonts (`https://fonts.gstatic.com/`), and optional Bring-Your-Own-Key AI providers (OpenAI, Anthropic, DeepSeek, Mistral, or Google Gemini—only contacted if you explicitly enter your own API key).
+
+For full details on how catalog distribution works, what data is transmitted, and when requests are triggered, please review our dedicated policy:
+
+* **External Services Policy:** https://legal.importify.co.za/merchant-external-services.html
+* **Importify Terms of Service:** https://legal.importify.co.za/terms.html
+* **Importify Privacy Policy:** https://legal.importify.co.za/privacy.html
+* **Google Privacy Policy:** https://policies.google.com/privacy
+
+== Frequently Asked Questions ==
 
 = Does this plugin require WooCommerce? =
-Yes. ProductSync Merchant for Importify is explicitly built for WooCommerce stores.
+Yes. ProductSync Merchant for Importify is built specifically for WooCommerce stores.
 
 = Are there limits on product imports? =
-No. The plugin supports unlimited product imports, unlimited suppliers, and unlimited sync operations.
+No. You get unlimited product imports, unlimited suppliers, and unlimited sync operations.
 
 = Can I import products from Shopify suppliers? =
-Yes. Importify supports cross-platform sync, allowing you to import products from suppliers operating on either Shopify or WooCommerce.
+Yes. Importify supports cross-platform syncing from suppliers operating on either Shopify or WooCommerce.
 
 = Is my store data sent to third-party AI services? =
-No. Default SEO titles and metadata are generated locally on your server. Third-party AI providers (like OpenAI or Claude) are only contacted if you explicitly opt-in by entering your own API key in the settings screen.
-
----
+No. Default SEO metadata is generated locally on your server. Third-party AI providers are only contacted if you opt in by saving your own API key in settings.
 
 == Changelog ==
+
+= 2.0.11 =
+* Improved ReadMe to be more clear.
 
 = 2.0.10 =
 * Improving dynamic pricing.
@@ -179,9 +123,7 @@ No. Default SEO titles and metadata are generated locally on your server. Third-
 = 1.0.0 =
 * Initial public release.
 
----
-
 == Upgrade Notice ==
 
 = 2.0.1 =
-This update includes performance enhancements, dedicated Image CDN support, and improved catalog comparison workflows. Upgrading is recommended for all merchants.
+Includes performance enhancements, dedicated Image CDN support, and improved catalog comparison workflows. Upgrading is recommended for all merchants.
